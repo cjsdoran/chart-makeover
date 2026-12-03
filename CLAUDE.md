@@ -1,6 +1,6 @@
 # Chart Makeover
 
-Read `BUILD_BRIEF.md` first: it is the build plan, the order of work and the stops where you wait for Chris. `docs/prd.md` says what and why (Chris owns it; never edit it here); `docs/spec.md` says how (you write it in milestone 0).
+Read `BUILD_BRIEF.md` first: it is the build plan, the order of work and the stops where you wait for Chris. `docs/prd.md` is the master PRD and says what and why (Chris owns it: change it only when he asks); `docs/spec.md` says how (you write it in milestone 0).
 
 - Sibling apps: `../Question Time App` (reuse its code: copy, don't import) and `../Tree Surgery App`.
 - British English in UI copy, prompts and comments.
