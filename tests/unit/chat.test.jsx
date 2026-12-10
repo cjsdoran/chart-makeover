@@ -209,3 +209,27 @@ describe('T-CHAT-2: the tracker', () => {
     expect(screen.getByRole('navigation', { name: 'Stages' }).textContent).toContain('Lead(moved on)');
   });
 });
+
+describe('T-CHAT-9: Move on with this lead (CM-5, CM-7, D87)', () => {
+  it('shows after a round; asks first while issues are open; Keep working on it stays, Move on anyway opens Stage 2', async () => {
+    const { storage, review } = start();
+    expect(screen.queryByRole('button', { name: 'Move on with this lead' })).toBeNull();
+    await sendLead('Revenue by club');
+    fireEvent.click(screen.getByRole('button', { name: 'Move on with this lead' }));
+    const ask = screen.getByRole('group', { name: config.messages.moveOnConfirm });
+    expect(ask.textContent).toContain(config.messages.moveOnConfirm);
+    fireEvent.click(within(ask).getByRole('button', { name: 'Keep working on it' }));
+    expect(screen.queryByText(config.messages.moveOnConfirm)).toBeNull();
+    expect(screen.getByLabelText('The one thing you want them to remember')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move on with this lead' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move on anyway' }));
+    expect(screen.getByText(config.messages.movedOnWithLead)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Yes' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Stages' }).textContent).toContain('Lead(moved on)');
+    const saved = loadSaved(storage).session;
+    expect(saved.run.agreedLead).toBe('Revenue by club');
+    expect(saved.run.stages[1]).toMatchObject({ status: 'cappedOpen', early: true });
+    expect(review).toHaveBeenCalledTimes(1);
+  });
+});

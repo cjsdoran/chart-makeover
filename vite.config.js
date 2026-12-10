@@ -34,6 +34,37 @@ function keepPrivateFilesOffDevServer() {
   };
 }
 
+// Stand-in for Netlify Forms in dev and the e2e tests (CM-13, spec §9.0): POST "/" with a
+// form-name is kept (a value containing FAILFORM gets a 500, to test the failure), and
+// GET /__forms lists what was sent. Netlify handles the real form; dist/ has none of this.
+const formSubmissions = [];
+
+function netlifyFormsStandIn() {
+  return {
+    name: 'cm-netlify-forms-stand-in',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url || '').split('?')[0];
+        if (req.method === 'GET' && path === '/__forms') {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(formSubmissions));
+          return;
+        }
+        if (req.method !== 'POST' || path !== '/') return next();
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          const fields = Object.fromEntries(new URLSearchParams(Buffer.concat(chunks).toString('utf8')));
+          const ok = Boolean(fields['form-name']) && !Object.values(fields).some((v) => v.includes('FAILFORM'));
+          if (ok) formSubmissions.push(fields);
+          res.statusCode = ok ? 200 : 500;
+          res.end(ok ? 'OK' : 'Form not accepted');
+        });
+      });
+    },
+  };
+}
+
 // pdf.js needs its standard fonts, CMaps and wasm decoders to render a chart page (spec D22).
 // They are served from /pdfjs/ in dev and copied into dist/pdfjs/ at build; the browser loads
 // them only when it renders a PDF.
@@ -64,7 +95,7 @@ function pdfjsAssets() {
 }
 
 export default defineConfig({
-  plugins: [keepPrivateFilesOffDevServer(), pdfjsAssets(), react()],
+  plugins: [keepPrivateFilesOffDevServer(), netlifyFormsStandIn(), pdfjsAssets(), react()],
   build: {
     sourcemap: false,
   },

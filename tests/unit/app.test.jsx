@@ -71,6 +71,18 @@ const audience = (text) => fireEvent.change(screen.getByLabelText(config.openers
 const send = () => screen.getByRole('button', { name: 'Send to Daniel' });
 
 describe('setup screen', () => {
+  it('T-SU-3: opens with the health warning callout and says Daniel works on the lead first (CM-3, CM-5, D86)', () => {
+    render(<App storage={memoryStorage()} screens={{ check: vi.fn() }} />);
+    const warning = screen.getByRole('note', { name: 'Health warning' });
+    expect(warning.textContent).toBe(config.frontPage.healthWarning);
+    expect(config.frontPage.healthWarning).toBe('Health warning: Daniel is a perfectionist. He will point out even minor flaws.');
+    const heading = screen.getByRole('heading', { name: 'Set up' });
+    expect(heading.compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(warning.compareDocumentPosition(screen.getByLabelText('Access code')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/works on your lead first, for up to 5 rounds, before he looks at the chart/)).toBeTruthy();
+    expect(config.caps.leadRounds).toBe(5);
+  });
+
   it('shows the error summary on submit and does not call the server', () => {
     const check = vi.fn();
     render(<App storage={memoryStorage()} screens={{ check }} />);

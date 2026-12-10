@@ -25,7 +25,8 @@ function fakeRedraw({ plan } = {}) {
 
 function start(redraw = fakeRedraw()) {
   const storage = memoryStorage();
-  saveSession(atChanges(), storage);
+  // Feedback already given (CM-13 has its own tests in feedback.test.jsx).
+  saveSession({ ...atChanges(), feedback: { text: 'One more idea here', submittedAt: '2026-12-10T10:00:00.000Z', sendStatus: 'sent' } }, storage);
   render(<App storage={storage} screens={{ redraw }} />);
   fireEvent.click(screen.getByRole('button', { name: 'Resume where you left off' }));
   return { storage, redraw };

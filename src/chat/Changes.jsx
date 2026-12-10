@@ -8,15 +8,16 @@ import { redrawFileName, recordFileName } from '../redraw/fileName.js';
 import { PlannedPage } from './Findings.jsx';
 import { planInTwoCalls } from '../redraw/twoCalls.js';
 import { Waiting } from './Waiting.jsx';
+import { FeedbackCard, FeedbackStatus } from '../feedback/FeedbackCard.jsx';
 
 const SEVERITY_WORDS = { hardStop: 'Hard stop', major: 'Major', minor: 'Minor', suggestion: 'Suggestion' };
 
 /**
- * Make these changes (CM-8, spec §9): build the slide, download it, change choices and build again;
+ * Make these changes (CM-8, spec §9): one point of feedback on the app first (CM-13, §9.0); then build the slide, download it, change choices and build again;
  * then the record (CM-9) and a new run (CMS-15). `redraw` holds the browser functions
  * (src/redraw/browser.js; tests pass fakes).
  */
-export function Changes({ session, act, updateSession, redraw, onNewRun }) {
+export function Changes({ session, act, updateSession, redraw, sendFeedback, onNewRun }) {
   const run = session.run;
   const [planning, setPlanning] = useState(false);
   const [error, setError] = useState(null);
@@ -45,10 +46,17 @@ export function Changes({ session, act, updateSession, redraw, onNewRun }) {
     }, { immediate: true });
   }
 
-  if (planning) return <div className="composer"><Waiting label="Daniel is building your slide" /></div>;
+  const send = sendFeedback ? { send: sendFeedback } : {};
+  // Feedback first, unless this run was saved before the step existed and already has a slide.
+  if (!ended && !session.feedback?.submittedAt && !latest && !run.notRedrawable) {
+    return <div className="composer"><FeedbackCard session={session} updateSession={updateSession} {...send} /></div>;
+  }
+  const status = <FeedbackStatus session={session} updateSession={updateSession} {...send} />;
+  if (planning) return <div className="composer">{status}<Waiting label="Daniel is building your slide" /></div>;
 
   return (
     <div className="composer">
+      {status}
       {error && (
         <div role="alert">
           <p className="form-error"><strong>Error:</strong> {error.message}</p>
@@ -180,7 +188,7 @@ function RecordPanel({ session, updateSession, redraw, onNewRun }) {
       <h2 id="record-heading">Your record</h2>
       <p>
         The record holds your chart, every lead draft, Daniel&rsquo;s messages, your decisions on each fix and the slide
-        {session.run.redraws.length > 1 ? 's' : ''} he built. Nothing is kept on our servers: this PDF is the only lasting copy.
+        {session.run.redraws.length > 1 ? 's' : ''} he built. Apart from your one point of feedback, which goes to your instructor, nothing is kept on our servers: this PDF is the only lasting copy of your work.
         Downloading it ends this run.
       </p>
       <p className="mono">{recordFileName(session)}</p>

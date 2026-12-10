@@ -6,6 +6,20 @@ import { cleanSetup, emptySetup, validateSetup } from '../setup/validate.js';
 import { ErrorSummary, FieldError } from '../components/FormErrors.jsx';
 import { openingMessage } from '../store/session.js';
 
+// The front page (CM-3, CM-5, spec §2, D86): the health warning, then what happens, from config.
+const instructions = config.frontPage.instructions
+  .replace('{em}', config.em.name).replace('{firm}', config.firm).replace('{rounds}', String(config.caps.leadRounds));
+
+function HealthWarning() {
+  const text = config.frontPage.healthWarning;
+  const cut = text.indexOf(': ');
+  return (
+    <div className="callout" role="note" aria-label="Health warning">
+      {cut > 0 ? <><strong>{text.slice(0, cut + 1)}</strong>{text.slice(cut + 1)}</> : text}
+    </div>
+  );
+}
+
 // Step 1 (CMS-1, spec §2): one student. The access code is checked at once by /api/check.
 export function SetupScreen({ session, updateSession, check = checkAccessCode }) {
   const [values, setValues] = useState(() => ({ ...emptySetup(), ...session.setup }));
@@ -48,10 +62,8 @@ export function SetupScreen({ session, updateSession, check = checkAccessCode })
   return (
     <form className="step-form" onSubmit={submit} noValidate aria-labelledby="setup-heading">
       <h2 id="setup-heading">Set up</h2>
-      <p>
-        Work on one chart you have made, with {config.em.name}, an engagement manager at {config.firm}. Your name and
-        student ID go on the record you download at the end.
-      </p>
+      <HealthWarning />
+      <p>{instructions}</p>
 
       <ErrorSummary errors={shown} />
       {serverError && !serverError.field && (

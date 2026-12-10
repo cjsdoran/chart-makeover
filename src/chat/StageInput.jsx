@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { config, limits } from '../../shared/limits.js';
 import { withCode } from '../../shared/errorCodes.js';
 import {
-  STAGE_NAMES, acceptAllMinor, activeUpload, applyReview, checklistState, continueStage, chooseNameData, chooseRewriteLead, confirmFit,
-  confirmReading, currentStage, moveOn, reopenStage, reviewRequest, sendDeclines, setComparison, submitLead,
+  STAGE_NAMES, acceptAllMinor, activeUpload, applyReview, canMoveOnWithLead, checklistState, continueStage, chooseNameData, chooseRewriteLead, confirmFit,
+  confirmReading, currentStage, moveOn, moveOnWithLead, openBlocking, reopenStage, reviewRequest, sendDeclines, setComparison, submitLead,
 } from '../engine/engine.js';
 import { Changes } from './Changes.jsx';
 import { Waiting } from './Waiting.jsx';
@@ -13,7 +13,7 @@ import { Waiting } from './Waiting.jsx';
  * an engine function on the session and returns its error, if any. `review(request, accessCode)`
  * makes the review call (/api/review; tests pass canned reviews).
  */
-export function StageInput({ session, act, updateSession, review, redraw, onNewRun }) {
+export function StageInput({ session, act, updateSession, review, redraw, sendFeedback, onNewRun }) {
   const run = session.run;
   if (run.pending) return <ReviewRunner session={session} updateSession={updateSession} review={review} />;
   if (run.route) return <RouteChoice session={session} act={act} />;
@@ -23,7 +23,7 @@ export function StageInput({ session, act, updateSession, review, redraw, onNewR
   if (session.step === 'chart' && !run.comparison) return <ComparisonPicker act={act} />;
   if (session.step === 'fit') return <FitActions session={session} act={act} />;
   if (stage >= 2 && stage <= 4) return <ChecklistBar session={session} act={act} stage={stage} />;
-  if (session.step === 'changes') return <Changes session={session} act={act} updateSession={updateSession} redraw={redraw} onNewRun={onNewRun} />;
+  if (session.step === 'changes') return <Changes session={session} act={act} updateSession={updateSession} redraw={redraw} sendFeedback={sendFeedback} onNewRun={onNewRun} />;
   return null;
 }
 
@@ -91,6 +91,14 @@ function LeadBox({ session, act, updateSession }) {
   const tooLong = text.trim().length > limits.leadMaxChars;
   const setText = (value) => updateSession((s) => ({ draft: { ...(s.draft ?? {}), lead: value } }));
 
+  // "Move on with this lead" (CM-5, D87): asks first while Daniel has a hard stop or major open.
+  const [asking, setAsking] = useState(false);
+  const moveOnNow = () => {
+    setAsking(false);
+    setError(act(moveOnWithLead));
+  };
+  const askOrMoveOn = () => (openBlocking(run, 1).length ? setAsking(true) : moveOnNow());
+
   const send = (e) => {
     e.preventDefault();
     const err = act(submitLead, text);
@@ -108,7 +116,21 @@ function LeadBox({ session, act, updateSession }) {
         <Counter id={`${id}-count`} value={text} max={limits.leadMaxChars} />
       </div>
       <ErrorLine error={error} />
-      <div className="actions"><button type="submit" className="btn" disabled={!text.trim() || tooLong}>Send to Daniel</button></div>
+      <div className="actions">
+        <button type="submit" className="btn" disabled={!text.trim() || tooLong}>Send to Daniel</button>
+        {canMoveOnWithLead(session) && !asking && (
+          <button type="button" className="btn secondary" onClick={askOrMoveOn}>Move on with this lead</button>
+        )}
+      </div>
+      {asking && (
+        <div className="move-on-ask" role="group" aria-labelledby={`${id}-ask`}>
+          <p id={`${id}-ask`}>{config.messages.moveOnConfirm}</p>
+          <div className="actions">
+            <button type="button" className="btn" onClick={moveOnNow}>Move on anyway</button>
+            <button type="button" className="btn secondary" onClick={() => setAsking(false)}>Keep working on it</button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

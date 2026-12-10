@@ -27,6 +27,7 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-SET-1 | CMS-1 | Setup rejects each missing required field, over-long fields, and a bad access code (`/api/check` 401); team is optional; attempt ID is 8 base32 characters | Each rejected with its message |
 | T-SU-1 | CM-3 | **Send to Daniel** stays disabled until a file and the audience line (1–300 characters) are in | As stated |
 | T-SU-2 | CMS-16 | The illustrative-values tickbox is stored and reaches Stage 2, Stage 4 and the redraw call as `isDummy` | As stated |
+| T-SU-3 | CM-3, CM-5 | The set-up screen opens with the health warning callout, then instructions saying Daniel works on the lead first, for up to 5 rounds (D86) | As stated |
 | T-UP-1 | CM-1 | Each accepted type opens (.pptx, .pdf, .png, .jpg, .heic) | Opened |
 | T-UP-2 | CM-1 | `.ppt` → CM-U02; `.docx`, `.xlsx`, `.gif` → CM-U01 | Codes and messages |
 | T-UP-3 | CM-1 | 21 MB → CM-U03 | As stated |
@@ -64,6 +65,7 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-ENG-12 | CMS-14 | The planned page lists the agreed lead, accepted fixes in stage order, declined fixes with reasons and data to source; it equals the Stage 5 input and the redraw input | As stated |
 | T-ENG-13 | CM-4 | Stage 5 reopen: one round in the reopened stage (3 for Stage 1), then straight back to Stage 5, which can't reopen again | As stated |
 | T-ENG-14 | CM-4 | Same lead twice is not sent and uses no round | As stated |
+| T-ENG-15 | CM-4, CM-5 | Move on with this lead: refused before a round and while a review is due; keeps the latest lead, Stage 1 `cappedOpen` with `early`, open findings kept; at round 4; after a route back (needs a new round, Stage 2 reruns with `leadChanged`); after a Stage 5 reopen (back to Stage 5) (D87) | As stated |
 | T-REV-1 | CMS-5 | Unknown rule ID → finding dropped and logged | As stated |
 | T-REV-2 | CM-6 | Logic first: a C or P rule in Stage 1 or 2, or a P rule in Stage 3, is dropped; D10 is allowed in Stage 1; L8 and L11 in Stage 5 | As stated |
 | T-REV-3 | CMS-5 | A severity outside the rule's `allowed` list is reset to its default; C11 accepts major or minor; P2 hard stop or major | As stated |
@@ -85,6 +87,7 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-CHAT-6 | CM-5 | The offer shows in a quoted box; **Use this as a starting point** copies it into the lead box but doesn't send it | As stated |
 | T-CHAT-7 | CM-7 | Waiting line "Daniel is … N s"; **Ask Daniel again** after a failure reruns only that call | As stated |
 | T-CHAT-8 | CM-7 | Stage 1 findings show as a compact list without accept or decline | As stated |
+| T-CHAT-9 | CM-5, CM-7 | **Move on with this lead** shows after a round; asks "Daniel still has open issues with this lead. Move on anyway?"; **Keep working on it** stays; **Move on anyway** opens Stage 2 and the tracker shows Lead moved on (D87) | As stated |
 | T-RD-1 | CM-8 | The redraw check: title equals the agreed lead; one subject series; ≤ 3 annotations; source starts "Source: "; declined fixes listed. Failures regenerate | As stated |
 | T-RD-2 | CM-8 | Built .pptx (unzipped in the test): A4 10.83 × 7.5 in; master background is the template image; title text, size 24, bold, colour 1F497D at the Title Only position; slide number present; no footer text | As stated |
 | T-RD-3 | CM-8 | Chart XML as the spec says (D81): gridlines and legend only when the spec has them; no chart title; Calibri; each series in its `colour`, or by role when null (033D93, BFBFBF, then C00000, 008000, FFC000); a scatter joined in time order joins the subject only | As stated |
@@ -103,6 +106,11 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-REC-3 | CM-9 | Every lead draft, every Daniel message, every finding with its decision, reason, push-back and final choice | As stated |
 | T-REC-4 | CM-9, CM-12 | Both uploads after a re-upload, each with its image or reading | As stated |
 | T-REC-5 | CM-9 | Each redraw version's preview; no prompt text anywhere; file name as spec §13 | As stated |
+| T-REC-6 | CM-5, CM-9 | Stage 1 moved on early: outcome "moved on with this lead after N rounds, issues still open" and "Still open when you moved on"; at the cap, "Still open at the cap" (D88) | As stated |
+| T-FB-1 | CM-13 | The hidden Netlify form in `index.html` (`chart-makeover-feedback`, honeypot, `form-name`) has exactly the fields the app posts | As stated |
+| T-FB-2 | CM-13 | The POST body: student, course, case, attempt, each stage's outcome, the improvement, time, app version; a failed POST throws; 3 words to 300 characters | As stated |
+| T-FB-3 | CM-13 | The feedback card comes before Make these changes; a short answer is refused; sending shows the slide button at once and the send status; Try sending again after a failure | As stated |
+| T-FB-4 | CM-9, CM-13 | The record prints the feedback | As stated |
 | T-SAV-1 | CMS-2 | Autosave after each step; reload resumes at the same step with the chat intact | As stated |
 | T-SAV-2 | CMS-2 | Quota-limited storage shows the storage warning; nothing crashes | As stated |
 | T-SAV-3 | CMS-15 | Downloading the record ends the run (read-only chat); **Start a new run** keeps setup and clears the rest | As stated |
@@ -115,6 +123,7 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-PIL-2 | CMS-9 | The pilot's comparison logic scores a canned run against `expected.json` correctly (mustCatch by rule and stage, mustNot, globalMustNot) | As stated |
 | T-E2E-1 | all | Playwright, model mocked: setup → upload C07 → Stage 1 (two rounds) → reading confirmed → Stage 2 (one decline, push-back) → Stage 3 → Stage 4 → Stage 5 → build the .pptx → record PDF | Completes; files download |
 | T-E2E-2 | CM-12 | Playwright, model mocked: C08 path with a route back to Stage 1, `reupload`, a new upload, Stages 3–5 on it | Completes |
+| T-E2E-3 | CM-3, CM-5, CM-7 | Playwright, model mocked: the health warning on the front page; one lead, **Move on with this lead**, the question (axe), **Move on anyway**, Stage 2's reading | Completes |
 
 ### Milestone 1–2 status (15 Nov 2026)
 
@@ -165,3 +174,7 @@ P-3 rerun with the plan in two calls (spec D80, `pilot/run-2026-11-16-redraw-spl
 | P-8 | **Held-out set**: 10 past student charts (assumption 9), Stage 1 to 5, marked by Chris blind | As P-6 |
 
 The pilot writes `pilot/run-<date>/report.md` (per case and stage: findings with rule IDs and severities, the message, ✓ or ✗ against each check, timings, review-check fixes) and `points.csv`. Misses are prompt or rule questions for Chris, reported before anything is changed.
+
+App 1.2 (PRD "Front page" and "Move on", 10 Dec 2026, spec D86–D88): T-SU-3 (`tests/unit/app.test.jsx`), T-ENG-15 (`engine.test.js`), T-CHAT-9 (`chat.test.jsx`), T-REC-6 (`record.test.js`) and T-E2E-3 (`tests/e2e/run.spec.js`) built and passing.
+
+Feedback on the app (CM-13, spec §9.0, D89): T-FB-1..4 (`tests/unit/feedback.test.jsx`) built and passing; T-E2E-1 gives the feedback before the slide (axe on the card) and checks the submission at the stand-in's `/__forms`.

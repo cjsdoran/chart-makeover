@@ -88,7 +88,16 @@ async function throughStages3to5(page) {
   await page.getByRole('button', { name: 'The page works: confirm it' }).click();
 }
 
-async function buildAndDownload(page, calls) {
+async function giveFeedback(page, text) {
+  await expect(page.getByRole('button', { name: 'Make these changes' })).toHaveCount(0);
+  await axe(page, 'feedback');
+  await page.getByLabel(config.feedbackForm.label).fill(text);
+  await page.getByRole('button', { name: config.feedbackForm.button }).click();
+  await expect(page.getByText('Your feedback has been sent to your instructor.')).toBeVisible();
+}
+
+async function buildAndDownload(page, calls, feedback = 'Show an example of a good lead first') {
+  await giveFeedback(page, feedback);
   await page.getByRole('button', { name: 'Make these changes' }).click();
   await expect(page.getByText(/Here's the slide:/)).toBeVisible();
   await expect(page.getByText(config.openers.lastMessage)).toBeVisible();
@@ -141,6 +150,14 @@ test('T-E2E-1: setup → upload C07 → five stages with a decline and push-back
   expect(plan.declinedFixes).toHaveLength(1);
   expect(plan.declinedFixes[0].reason).toBe('The CFO wants absolute tonnes, not an index');
   expect(plan.dataToSource).toEqual(['Competitor price moves, 2024–2025']);
+
+  // CM-13: the feedback reached the stand-in for Netlify Forms.
+  const forms = await (await page.request.get('/__forms')).json();
+  expect(forms.at(-1)).toMatchObject({
+    'form-name': 'chart-makeover-feedback', student_name: 'Ada Lovelace', student_id: '20871234', course: config.course,
+    case_name: 'Pearl River', improvement: 'Show an example of a good lead first', app_version: config.appVersion,
+  });
+  expect(forms.at(-1).outcome).toMatch(/^Lead: passed in round 4; Data fit: /);
 });
 
 test('T-E2E-2: C08 → rewrite the lead → re-upload → Stages 3–5 on the new chart', async ({ page }) => {
@@ -170,4 +187,23 @@ test('T-E2E-2: C08 → rewrite the lead → re-upload → Stages 3–5 on the ne
   expect(stage2.at(-1).input.leadChanged).toBe(true);
   expect(calls.review.filter((c) => c.stage === 3)[0].input.reading).toBeTruthy();
   expect(record.length).toBeGreaterThan(20000);
+});
+
+test('T-E2E-3: the health warning on the front page; Move on with this lead after one round, with the question first', async ({ page }) => {
+  const calls = await mockApi(page, { caseId: 'C07' });
+  await page.goto('/');
+  await expect(page.getByRole('note', { name: 'Health warning' })).toHaveText(config.frontPage.healthWarning);
+  await expect(page.getByText(/works on your lead first, for up to 5 rounds, before he looks at the chart/)).toBeVisible();
+  await setup(page, { open: false });
+  await upload(page, 'calibration/inputs/C07_pearl_river_margin.pptx', 'The CFO, deciding whether to push price rises in 2026');
+  await expect(page.getByRole('button', { name: 'Move on with this lead' })).toHaveCount(0);
+  await sendLead(page, 'Price and cost by quarter');
+  await page.getByRole('button', { name: 'Move on with this lead' }).click();
+  await expect(page.getByRole('group', { name: config.messages.moveOnConfirm })).toBeVisible();
+  await axe(page, 'Move on question');
+  await page.getByRole('button', { name: 'Move on anyway' }).click();
+  await expect(page.getByText(config.messages.movedOnWithLead)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yes' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Stages' })).toContainText('Lead(moved on)');
+  expect(calls.review.map((c) => c.stage)).toEqual([1]);
 });

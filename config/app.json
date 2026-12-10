@@ -1,7 +1,7 @@
 {
   "_comment": "Chart Makeover v1 settings. Chris edits these without touching code: models, caps, upload limits, openers, redraw geometry, file names.",
   "appName": "Chart Makeover",
-  "appVersion": "1.1",
+  "appVersion": "1.2",
   "promptVersion": "1.1",
   "rulesVersion": "1.1 (PRD rev 58, calibrated 14 Nov 2026; P14 added 10 Dec 2026)",
   "firm": "Halden & Rowe",
@@ -116,12 +116,27 @@
     "reviewMaxBytes": 2097152,
     "readChartMaxBytes": 5242880
   },
+  "frontPage": {
+    "healthWarning": "Health warning: Daniel is a perfectionist. He will point out even minor flaws.",
+    "instructions": "Work on one chart you have made, with {em}, an engagement manager at {firm}. He works on your lead first, for up to {rounds} rounds, before he looks at the chart. Your name and student ID go on the record you download at the end."
+  },
+  "feedbackForm": {
+    "heading": "One point of feedback",
+    "intro": "Before Daniel builds your slide: what is one thing that would improve Chart Makeover? It goes to your instructor, with your name and student ID, and into your record.",
+    "label": "One thing that would improve Chart Makeover",
+    "button": "Send and make the slide",
+    "minWords": 3,
+    "maxChars": 300
+  },
   "messages": {
     "opening": "Send me the one chart you want to work on: a PowerPoint slide, a PDF page or a photo. Who is this for, and what do they need to decide?",
     "unreadable": "I can't read the chart you sent.",
     "unreadableTryLater": "I still can't read it. Export the slide to PDF and try once more later.",
     "sameLead": "That's the same lead as last time. Change it, then send it.",
-    "reupload": "Redraw the chart for your new lead and send it to me before we look at chart choice."
+    "reupload": "Redraw the chart for your new lead and send it to me before we look at chart choice.",
+    "moveOnWithLead": "I'll move on with this lead.",
+    "movedOnWithLead": "Fine, we'll go with this lead. Your record lists what's still open.",
+    "moveOnConfirm": "Daniel still has open issues with this lead. Move on anyway?"
   },
   "openers": {
     "setup": "Who is this for, and what do they need to decide?",
