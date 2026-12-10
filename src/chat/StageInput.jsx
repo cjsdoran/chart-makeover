@@ -13,7 +13,7 @@ import { Waiting } from './Waiting.jsx';
  * an engine function on the session and returns its error, if any. `review(request, accessCode)`
  * makes the review call (/api/review; tests pass canned reviews).
  */
-export function StageInput({ session, act, updateSession, review, redraw, onNewRun }) {
+export function StageInput({ session, act, updateSession, review, redraw, sendFeedback, onNewRun }) {
   const run = session.run;
   if (run.pending) return <ReviewRunner session={session} updateSession={updateSession} review={review} />;
   if (run.route) return <RouteChoice session={session} act={act} />;
@@ -23,7 +23,7 @@ export function StageInput({ session, act, updateSession, review, redraw, onNewR
   if (session.step === 'chart' && !run.comparison) return <ComparisonPicker act={act} />;
   if (session.step === 'fit') return <FitActions session={session} act={act} />;
   if (stage >= 2 && stage <= 4) return <ChecklistBar session={session} act={act} stage={stage} />;
-  if (session.step === 'changes') return <Changes session={session} act={act} updateSession={updateSession} redraw={redraw} onNewRun={onNewRun} />;
+  if (session.step === 'changes') return <Changes session={session} act={act} updateSession={updateSession} redraw={redraw} sendFeedback={sendFeedback} onNewRun={onNewRun} />;
   return null;
 }
 

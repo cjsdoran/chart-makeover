@@ -20,7 +20,7 @@ One student, one chart they built, about 20–30 minutes (verify in pilot P-7).
 | 6 | Stage 3 Chart choice | Comparison picker (CMS-13), then the review | `/api/review` stage 3 |
 | 7 | Stage 4 Polish | The review; impression line on pass | `/api/review` stage 4 |
 | 8 | Stage 5 Fit check | The planned page (CMS-14); Daniel's check; confirm or reopen one stage | `/api/review` stage 5 |
-| 9 | Make these changes | Build and download the .pptx; change choices and rebuild (CM-8) | `/api/redraw-plan` |
+| 9 | Feedback, then Make these changes | One point of feedback to improve the app, sent to the Netlify form (CM-13, D89); then build and download the .pptx; change choices and rebuild (CM-8) | Netlify Forms `POST /`; `/api/redraw-plan` |
 | 10 | Record | Download the record PDF (CM-9); the run ends; **Start a new run** (CMS-15) | none |
 
 **Layout (CM-7).** Firm-style header (Halden & Rowe · Chart Makeover · case or project · student name). A stage tracker across the top: Set-up · Lead · Data fit · Chart choice · Polish · Fit check · Changes, each marked *to do*, *current*, *passed* or *moved on* (cap reached), in words and an icon, never colour alone. Below it, the chat thread: Daniel's messages on the left, the student's turns on the right, fix checklists as cards under the message that raised them. The input area changes with the step (upload card, lead box, reading confirmation, comparison picker, decline reason, route buttons). While Daniel works: "Daniel is reading your chart… N s". Praxis tokens, IBM Plex Sans and Mono, from Tree Surgery's `tokens.css` and `app.css`. Footer on every screen and the record:
@@ -226,6 +226,10 @@ Opus 5.5 thinks before it answers and the thinking counts against `max_tokens`; 
 
 ## 9. Make these changes (CM-8, `src/redraw/`)
 
+### 9.0 Feedback first (CM-13, D89, `src/feedback/`)
+
+When the Changes step opens, the composer shows only the feedback card (`config/app.json` `feedbackForm`): "One thing that would improve Chart Makeover", required, at least 3 words and at most 300 characters, button **Send and make the slide**. On submit the text and `submittedAt` go into `session.feedback`, the "Make these changes" section appears, and the browser POSTs, URL-encoded, to `/` (`src/feedback/send.js`): `form-name` `chart-makeover-feedback`, `student_name`, `student_id`, `course`, `case_name`, `attempt_id`, `outcome` (each stage's outcome, as in the record header), `improvement`, `submitted_at`, `app_version`. Nothing waits for the send. A status line says "Your feedback has been sent to your instructor." or "Your feedback couldn't be sent. It is still in your record." with **Try sending again**. `index.html` holds a hidden copy of the form (`data-netlify="true"`, `netlify-honeypot="bot-field"`, hidden `form-name`) so Netlify detects it at build; a unit test checks its field names against `FORM_FIELDS`. In dev and the e2e tests, the Vite server stands in for Netlify Forms: `POST /` with a `form-name` is kept (a value containing `FAILFORM` gets a 500), and `GET /__forms` lists the submissions. The record prints the feedback after the Make these changes section. Deploy: see `docs/deploy.md`.
+
 ### 9.1 Plan call
 
 `POST /api/redraw-plan` with `{ lead, audience, comparison, reading, readingCorrection, plannedPage, isDummy, attempt, previousErrors? }`. Output: `schemas/redraw-spec.json`, then the **redraw check**: `title` equals the agreed lead exactly; at most one chart; `series[].role` has one `subject`; `annotations` ≤ 3; `source` starts "Source: "; `notes.declinedFixes` equals the declined list. Failures regenerate (max 2).
@@ -394,6 +398,7 @@ Never prompt text. File name `MGMT5760_<Case>_ChartMakeover_<StudentID>_<Attempt
 | D86 | **Chris, 10 Dec 2026 (PRD "Front page", CM-3, CM-5).** The set-up screen opens with the health warning in a callout, and its instructions say Daniel works on the lead first, for up to 5 rounds, before he looks at the chart (§2). The copy is in `config/app.json` `frontPage`; the round count comes from `caps.leadRounds`. App 1.2. |
 | D87 | **Chris, 10 Dec 2026 (PRD "Move on", CM-4, CM-5, CM-7; answers of the same day).** "Move on with this lead" in Stage 1 (§4). Agreed: the student's and Daniel's lines; the confirmation as in-page buttons **Move on anyway** and **Keep working on it** (it shows whenever the button can be pressed, since Stage 1 passes by itself once nothing blocking is open); after a reopen of Stage 1 the button waits for one new round. No prompt, rules or schema change. |
 | D88 | **Chris, 10 Dec 2026.** The record's Stage 1 lists the hard-stop and major findings still open when the stage ended early ("Still open when you moved on") or at the cap ("Still open at the cap", which Stage 1 lacked), and the header's outcome reads "moved on with this lead after N rounds, issues still open" for an early move-on. |
+| D89 | **Chris, 10 Dec 2026 (PRD "Feedback on the app", CM-13).** Before the slide, the student gives one point of feedback to improve Chart Makeover (§9.0). It follows the practice-apps standard for Netlify Forms (form `chart-makeover-feedback`), with one field, `improvement`, in place of the other apps' longer forms; the case goes in `case_name` and the outcome is each stage's outcome. Required, so every run ends with it. The record panel no longer says nothing is kept on our servers: the feedback, with the student's name and ID, is stored in Netlify. |
 
 ## 15. Questions for Chris
 
@@ -445,6 +450,7 @@ Never prompt text. File name `MGMT5760_<Case>_ChartMakeover_<StudentID>_<Attempt
 | CM-10 | EM reply within 20 s and redraw within 60 s for 95% of turns | v1 | T-TIME-1, T-FN-2, P-4 |
 | CM-11 | Prompts, rule library and fault library versioned; versions on the record | v1 | T-RULES-1, T-REC-2 |
 | CM-12 | Re-upload when the agreed lead needs a different chart; Stages 3–5 on the new upload; record keeps both | v1 | T-ENG-9..10, T-REC-4 |
+| CM-13 | One point of feedback after Stage 5, before the slide, sent to the Netlify form and printed in the record | v1 | T-FB-1..4, T-E2E-1 |
 | CMS-1 | Setup fields and attempt ID | v1 | T-SET-1 |
 | CMS-2 | Autosave and resume | v1 | T-SAV-1..3 |
 | CMS-3 | Header, footer, house style, accessibility | v1 | T-A11Y-1 |

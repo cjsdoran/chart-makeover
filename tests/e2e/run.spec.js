@@ -88,7 +88,16 @@ async function throughStages3to5(page) {
   await page.getByRole('button', { name: 'The page works: confirm it' }).click();
 }
 
-async function buildAndDownload(page, calls) {
+async function giveFeedback(page, text) {
+  await expect(page.getByRole('button', { name: 'Make these changes' })).toHaveCount(0);
+  await axe(page, 'feedback');
+  await page.getByLabel(config.feedbackForm.label).fill(text);
+  await page.getByRole('button', { name: config.feedbackForm.button }).click();
+  await expect(page.getByText('Your feedback has been sent to your instructor.')).toBeVisible();
+}
+
+async function buildAndDownload(page, calls, feedback = 'Show an example of a good lead first') {
+  await giveFeedback(page, feedback);
   await page.getByRole('button', { name: 'Make these changes' }).click();
   await expect(page.getByText(/Here's the slide:/)).toBeVisible();
   await expect(page.getByText(config.openers.lastMessage)).toBeVisible();
@@ -141,6 +150,14 @@ test('T-E2E-1: setup → upload C07 → five stages with a decline and push-back
   expect(plan.declinedFixes).toHaveLength(1);
   expect(plan.declinedFixes[0].reason).toBe('The CFO wants absolute tonnes, not an index');
   expect(plan.dataToSource).toEqual(['Competitor price moves, 2024–2025']);
+
+  // CM-13: the feedback reached the stand-in for Netlify Forms.
+  const forms = await (await page.request.get('/__forms')).json();
+  expect(forms.at(-1)).toMatchObject({
+    'form-name': 'chart-makeover-feedback', student_name: 'Ada Lovelace', student_id: '20871234', course: config.course,
+    case_name: 'Pearl River', improvement: 'Show an example of a good lead first', app_version: config.appVersion,
+  });
+  expect(forms.at(-1).outcome).toMatch(/^Lead: passed in round 4; Data fit: /);
 });
 
 test('T-E2E-2: C08 → rewrite the lead → re-upload → Stages 3–5 on the new chart', async ({ page }) => {

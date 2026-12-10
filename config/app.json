@@ -120,6 +120,14 @@
     "healthWarning": "Health warning: Daniel is a perfectionist. He will point out even minor flaws.",
     "instructions": "Work on one chart you have made, with {em}, an engagement manager at {firm}. He works on your lead first, for up to {rounds} rounds, before he looks at the chart. Your name and student ID go on the record you download at the end."
   },
+  "feedbackForm": {
+    "heading": "One point of feedback",
+    "intro": "Before Daniel builds your slide: what is one thing that would improve Chart Makeover? It goes to your instructor, with your name and student ID, and into your record.",
+    "label": "One thing that would improve Chart Makeover",
+    "button": "Send and make the slide",
+    "minWords": 3,
+    "maxChars": 300
+  },
   "messages": {
     "opening": "Send me the one chart you want to work on: a PowerPoint slide, a PDF page or a photo. Who is this for, and what do they need to decide?",
     "unreadable": "I can't read the chart you sent.",

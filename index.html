@@ -8,6 +8,21 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Netlify Forms (CM-13, spec §9.0): this hidden copy lets Netlify detect the form at build.
+         The field names must match FORM_FIELDS in src/feedback/send.js (T-FB-1). -->
+    <form name="chart-makeover-feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="chart-makeover-feedback" />
+      <input name="bot-field" />
+      <input name="student_name" />
+      <input name="student_id" />
+      <input name="course" />
+      <input name="case_name" />
+      <input name="attempt_id" />
+      <input name="outcome" />
+      <textarea name="improvement"></textarea>
+      <input name="submitted_at" />
+      <input name="app_version" />
+    </form>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

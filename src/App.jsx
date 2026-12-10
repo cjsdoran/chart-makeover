@@ -108,7 +108,7 @@ function StepScreen({ session, updateSession, screens, onNewRun }) {
       <ChatView messages={session.chat} session={session} act={act} onUseOffer={useOffer} redraw={redraw} />
       {session.step === 'upload'
         ? <UploadCard session={session} updateSession={updateSession} deps={screens.upload} />
-        : <StageInput session={session} act={act} updateSession={updateSession} review={review} redraw={redraw} onNewRun={onNewRun} />}
+        : <StageInput session={session} act={act} updateSession={updateSession} review={review} redraw={redraw} sendFeedback={screens.sendFeedback} onNewRun={onNewRun} />}
     </section>
   );
 }

@@ -107,6 +107,10 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-REC-4 | CM-9, CM-12 | Both uploads after a re-upload, each with its image or reading | As stated |
 | T-REC-5 | CM-9 | Each redraw version's preview; no prompt text anywhere; file name as spec §13 | As stated |
 | T-REC-6 | CM-5, CM-9 | Stage 1 moved on early: outcome "moved on with this lead after N rounds, issues still open" and "Still open when you moved on"; at the cap, "Still open at the cap" (D88) | As stated |
+| T-FB-1 | CM-13 | The hidden Netlify form in `index.html` (`chart-makeover-feedback`, honeypot, `form-name`) has exactly the fields the app posts | As stated |
+| T-FB-2 | CM-13 | The POST body: student, course, case, attempt, each stage's outcome, the improvement, time, app version; a failed POST throws; 3 words to 300 characters | As stated |
+| T-FB-3 | CM-13 | The feedback card comes before Make these changes; a short answer is refused; sending shows the slide button at once and the send status; Try sending again after a failure | As stated |
+| T-FB-4 | CM-9, CM-13 | The record prints the feedback | As stated |
 | T-SAV-1 | CMS-2 | Autosave after each step; reload resumes at the same step with the chat intact | As stated |
 | T-SAV-2 | CMS-2 | Quota-limited storage shows the storage warning; nothing crashes | As stated |
 | T-SAV-3 | CMS-15 | Downloading the record ends the run (read-only chat); **Start a new run** keeps setup and clears the rest | As stated |
@@ -172,3 +176,5 @@ P-3 rerun with the plan in two calls (spec D80, `pilot/run-2026-11-16-redraw-spl
 The pilot writes `pilot/run-<date>/report.md` (per case and stage: findings with rule IDs and severities, the message, ✓ or ✗ against each check, timings, review-check fixes) and `points.csv`. Misses are prompt or rule questions for Chris, reported before anything is changed.
 
 App 1.2 (PRD "Front page" and "Move on", 10 Dec 2026, spec D86–D88): T-SU-3 (`tests/unit/app.test.jsx`), T-ENG-15 (`engine.test.js`), T-CHAT-9 (`chat.test.jsx`), T-REC-6 (`record.test.js`) and T-E2E-3 (`tests/e2e/run.spec.js`) built and passing.
+
+Feedback on the app (CM-13, spec §9.0, D89): T-FB-1..4 (`tests/unit/feedback.test.jsx`) built and passing; T-E2E-1 gives the feedback before the slide (axe on the card) and checks the submission at the stand-in's `/__forms`.

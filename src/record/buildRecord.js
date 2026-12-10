@@ -244,6 +244,10 @@ export async function buildRecord(session, { previewPng = null, lib = null } = {
     for (const d of dataToSource) L.rich([{ text: d }], { bullet: '•', gap: 2 });
   }
   await writeRedraws(L, doc, session, previewPng);
+  if (session.feedback?.submittedAt) {
+    L.heading('Your feedback on Chart Makeover', 2);
+    L.field(config.feedbackForm.label, session.feedback.text);
+  }
 
   L.finish();
   if (L.replaced.size > 0) {

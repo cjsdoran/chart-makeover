@@ -77,6 +77,7 @@ A stage passes when no hard stop or major finding is still open. A finding count
 | 3 Chart choice | "What kind of comparison are you making?" | Names the comparison type (items, time, distribution, composition, relationship, framework, or something else); accepts or declines each fix | C rules closed | 3 rounds |
 | 4 Polish | Goes straight to issues | Accepts or declines each fix | No hard stop open; P rules closed | 3 rounds |
 | 5 Fit check | Shows the planned page: the agreed lead and the accepted fixes | Confirms, or reopens one stage | F rules pass | 1 reopen |
+| Feedback | Asks for one point of feedback to improve Chart Makeover | Writes one improvement (3 words to 300 characters) and sends it | Sent | — |
 | Make the changes | Button appears | Downloads the .pptx; can change fix choices and build it again | — | — |
 
 **Lead help (Stage 1)**
@@ -230,6 +231,10 @@ Each EM message in the chat runs issues first, then fixes, and can be read in un
 
 **Never:** a score; a lead offered before round 3; changes to the lead the student has not agreed; praise for a page with a hard stop (C01).
 
+## Feedback on the app
+
+After Stage 5, before the "Make these changes" button, the student gives one point of feedback: "One thing that would improve Chart Makeover" (required, 3 words to 300 characters). It goes to Chris through the Netlify form `chart-makeover-feedback`, with the student's name, ID, course, case or project, attempt ID, each stage's outcome, the time and the app version, and into the record. The slide and the record never wait for the send; the app shows whether it was sent, with "Try sending again" if it wasn't. This is the one thing the app stores outside the student's browser.
+
 ## Make these changes
 
 After Stage 5, a "Make these changes" button builds one editable PowerPoint slide. It contains the agreed lead and only the fixes the student accepted, with illustrative values. Minimum change: everything no accepted fix touches keeps the original's form and format (chart type, which measure is on which axis, axis direction, order and scale, every series and data point, colours, fonts, labels and number formats), and each accepted fix is made with the smallest change that does it. The rows below say how a fix is drawn once the student has accepted it. It is a dummy chart for the student to rebuild with real data, not a finished slide.
@@ -274,6 +279,7 @@ The EM's last message: "This is a dummy chart. Before it goes in the deck, repla
 | CM-10 | EM reply within 20 seconds and redraw within 60 seconds, for 95% of turns |
 | CM-11 | Prompts, rule library and fault library are versioned, with the version printed on the record |
 | CM-12 | Re-upload: when the lead agreed at Stage 1 or 2 needs a different chart, accept a new upload and run Stages 3–5 on it; the record keeps both charts |
+| CM-13 | Feedback on the app: one required improvement point after Stage 5 and before the slide, sent to the Netlify form `chart-makeover-feedback` and printed in the record |
 
 ## Out of scope and v2 ideas
 
@@ -320,3 +326,4 @@ The EM's last message: "This is a dummy chart. Before it goes in the deck, repla
 | Front page | 10 Dec 2026 | CM-3, CM-5 | Health warning on the set-up screen (Daniel is a perfectionist and will point out even minor flaws); the instructions say Daniel works on the lead first, for up to 5 rounds |
 | Move on | 10 Dec 2026 | CM-4, CM-5, CM-7 | "Move on with this lead" button in Stage 1: the student can keep the latest lead and go to Stage 2 after any round, with a confirmation if a hard stop or major is still open; the record flags what was open |
 | Minimum change | 10 Dec 2026 | CM-8 | The redraw makes only the accepted fixes, each with the smallest change; everything else keeps the original's form and format, and class style comes in only through accepted fixes. From Chris's test, where the redraw reversed the axes and dropped data points |
+| Feedback on the app | 10 Dec 2026 | CM-13, CM-9 | After Stage 5 and before the slide, the student writes one point of feedback to improve Chart Makeover. It goes to the Netlify form `chart-makeover-feedback` (with name and student ID) and into the record |
