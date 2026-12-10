@@ -1,0 +1,203 @@
+{
+  "redrawable": true,
+  "reason": null,
+  "title": "City's commercial premium has gone: since 2022/23 it earns below the trend for its results",
+  "subheading": "COMMERCIAL REVENUE VS PREMIER LEAGUE AVERAGE (×), 2008/09–2024/25",
+  "chart": {
+    "dataLabels": "none",
+    "sort": "none",
+    "joinInTimeOrder": true,
+    "quadrants": null,
+    "numberFormat": "0\"×\"",
+    "departures": [],
+    "kind": "scatter",
+    "categories": [],
+    "series": [
+      {
+        "illustrative": false,
+        "cagr": null,
+        "name": "Man City, by season",
+        "role": "subject",
+        "colour": "4472C4",
+        "from": "Man City, by season",
+        "keep": true,
+        "points": [
+          {
+            "x": 17,
+            "y": 0.8,
+            "label": "2008/09"
+          },
+          {
+            "x": 17,
+            "y": 2,
+            "label": null
+          },
+          {
+            "x": 15,
+            "y": 2.1,
+            "label": null
+          },
+          {
+            "x": 13,
+            "y": 3.6,
+            "label": "2011/12"
+          },
+          {
+            "x": 12,
+            "y": 3.8,
+            "label": null
+          },
+          {
+            "x": 11.5,
+            "y": 3.7,
+            "label": null
+          },
+          {
+            "x": 11,
+            "y": 3.5,
+            "label": null
+          },
+          {
+            "x": 10,
+            "y": 3.3,
+            "label": null
+          },
+          {
+            "x": 9,
+            "y": 3.4,
+            "label": null
+          },
+          {
+            "x": 8,
+            "y": 3.6,
+            "label": null
+          },
+          {
+            "x": 7,
+            "y": 3.2,
+            "label": "2018/19"
+          },
+          {
+            "x": 5.5,
+            "y": 3.2,
+            "label": null
+          },
+          {
+            "x": 4.5,
+            "y": 3.6,
+            "label": null
+          },
+          {
+            "x": 4,
+            "y": 3.6,
+            "label": null
+          },
+          {
+            "x": 3.5,
+            "y": 3.5,
+            "label": null
+          },
+          {
+            "x": 3,
+            "y": 3.2,
+            "label": null
+          },
+          {
+            "x": 2.8,
+            "y": 2.8,
+            "label": "2024/25"
+          }
+        ]
+      }
+    ],
+    "valueAxis": {
+      "title": "Commercial revenue vs Premier League average (×), 2008/09–2024/25",
+      "min": 0,
+      "max": 5,
+      "log": false,
+      "shown": true,
+      "reversed": false,
+      "titleAbove": false
+    },
+    "categoryAxis": {
+      "title": "Average league position\n(Previous 20 seasons, discounted at 10% per season, log scale)",
+      "min": 1,
+      "max": 30,
+      "shown": true,
+      "log": true,
+      "reversed": true
+    },
+    "gridlines": false,
+    "legend": false,
+    "endLabels": true,
+    "font": {
+      "size": 12,
+      "bold": false
+    },
+    "unread": [
+      "Other Premier League club-seasons",
+      "Trend, other clubs"
+    ]
+  },
+  "table": null,
+  "leadNumbers": [
+    {
+      "text": "0.9×",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 3.5
+      }
+    },
+    {
+      "text": "0.85×",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 3
+      }
+    },
+    {
+      "text": "0.8×",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 2.8
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "text": "Below trend from 2022/23",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 3.5
+      }
+    },
+    {
+      "text": "Above trend for 13 seasons ending 2021/22",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 10
+      }
+    },
+    {
+      "text": "Peaks at 3.8x trend in 2012/13",
+      "anchor": {
+        "series": "Man City, by season",
+        "x": 12
+      }
+    }
+  ],
+  "referenceLines": [
+    {
+      "axis": "y",
+      "value": 1,
+      "label": "League average"
+    }
+  ],
+  "source": "Source: Deloitte Football Money League and Annual Review of Football Finance; club annual reports; Fjelstul English Football Database. 118 club-seasons, 2008/09–2024/25. Grey points cover only clubs with published commercial figures (skewed to large clubs).",
+  "notes": {
+    "acceptedFixes": [],
+    "declinedFixes": [],
+    "dataToSource": [],
+    "agreedLead": "City's commercial premium has gone: since 2022/23 it earns below the trend for its results"
+  }
+}

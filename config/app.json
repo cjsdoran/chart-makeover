@@ -1,7 +1,7 @@
 {
   "_comment": "Chart Makeover v1 settings. Chris edits these without touching code: models, caps, upload limits, openers, redraw geometry, file names.",
   "appName": "Chart Makeover",
-  "appVersion": "1.2",
+  "appVersion": "1.2.1",
   "promptVersion": "1.1",
   "rulesVersion": "1.1 (PRD rev 58, calibrated 14 Nov 2026; P14 added 10 Dec 2026)",
   "firm": "Halden & Rowe",

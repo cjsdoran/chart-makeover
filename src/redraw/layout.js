@@ -103,7 +103,8 @@ function bestBox(plan, candidates, area, { ignore = [] } = {}) {
   for (const c of candidates) {
     const b = inside(c, area);
     // Covering text (a label, a lead number, a callout) costs more than covering a bar or a point.
-    const s = obstacles.reduce((n, o) => n + overlapArea(b, o) * (o.text !== undefined || o.nativeLabel ? 4 : o.axis ? 2 : 1), 0);
+    // A line through a callout costs most for its size: it is thin, and crossing it hides it.
+    const s = obstacles.reduce((n, o) => n + overlapArea(b, o) * (o.line ? 12 : o.text !== undefined || o.nativeLabel ? 4 : o.axis ? 2 : 1), 0);
     if (s < score - 1e-9) {
       best = b;
       score = s;
@@ -165,7 +166,7 @@ export function planSlide(spec) {
     title: { ...R.title, text: spec.title },
     subheading: subheadingBox(spec.subheading),
     illustrative: { x: body.x + body.w - 2.4, y: body.y, w: 2.4, h: 0.3, text: R.illustrativeLabel, fontSize: 14, bold: true, color: 'C00000', align: 'right' },
-    source: { ...R.source, text: spec.source },
+    source: sourceBox(spec.source),
     frame: { x: body.x, y: body.y + 0.35, w: body.w, h: body.h - 0.35 },
     overlays: [],
     lines: [],
@@ -173,6 +174,8 @@ export function planSlide(spec) {
     marks: [],
     hiddenLabels: [],
   };
+  // A source of more than one line moves up, and the chart gives it the room (D90).
+  plan.frame.h = Math.min(plan.frame.h, plan.source.y - 0.05 - plan.frame.y);
   // Series the reading didn't record are named, never invented (D83).
   const unread = spec.chart?.unread ?? [];
   if (unread.length) {
@@ -329,6 +332,7 @@ export function planSlide(spec) {
     if (plan.margins.left > 0.3) axisStrip({ x: F.x, y: P.y, w: P.x - F.x, h: P.h });
   }
   if (kind === 'bar') axisStrip({ x: P.x, y: P.y + P.h, w: P.w, h: F.y + F.h - (P.y + P.h) });
+  addLogTicks(plan, chart);
   addMarksOverlays(plan, chart, pt);
   addReferenceAndQuadrants(plan, spec, chart, pt);
   addLeadNumbers(plan, spec);
@@ -389,6 +393,75 @@ function addMarks(plan, chart) {
         const r = kind === 'bubble' ? plan.bubbleRadius(p.size) : 0.07;
         plan.marks.push({ x: at.x - r, y: at.y - r, w: 2 * r, h: 2 * r });
       }
+      // The subject's joined line (D90): small boxes along each segment, so callouts keep off it.
+      if (kind === 'scatter' && chart.joinInTimeOrder && s.role === 'subject') {
+        const pts = s.points.filter((p) => p.y !== null).map((p) => plan.toSlide(Number(p.x), p.y));
+        for (let i = 1; i < pts.length; i++) {
+          const len = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          const steps = Math.max(1, Math.ceil(len / 0.06));
+          for (let k = 1; k < steps; k++) {
+            const x = pts[i - 1].x + ((pts[i].x - pts[i - 1].x) * k) / steps;
+            const y = pts[i - 1].y + ((pts[i].y - pts[i - 1].y) * k) / steps;
+            plan.marks.push({ x: x - 0.03, y: y - 0.03, w: 0.06, h: 0.06, line: true });
+          }
+        }
+      }
+    }
+  }
+}
+
+/** The source line at the slide foot, moved up as far as its lines need so none runs off the slide (D90). */
+function sourceBox(text) {
+  const pt = R.source.fontSize;
+  const perLine = Math.max(20, Math.floor((R.source.w - 0.2) / (pt * CHAR_W)));
+  const h = wrapCount(text ?? '', perLine) * lineHeight(pt) + 0.08;
+  const y = Math.min(R.source.y, R.slide.height - 0.05 - h);
+  return { ...R.source, y, h: Math.max(R.source.h, h), text };
+}
+
+/** Tick values for a log axis as people label them: 1, 2, 3, 5, 10, 20, 30, 50, 100 … inside the bounds (D90). */
+export function logTicks(min, max) {
+  const out = [];
+  for (let d = Math.floor(Math.log10(min)); d <= Math.ceil(Math.log10(max)); d++) {
+    for (const m of [1, 2, 3, 5]) {
+      const v = Number((m * 10 ** d).toPrecision(6));
+      if (v >= min - 1e-9 && v <= max + 1e-9) out.push(v);
+    }
+  }
+  return out;
+}
+
+/**
+ * PowerPoint labels a log axis only at powers of ten (1, 10, 100), so the Man City axis lost its 30,
+ * 20, 5, 3 and 2. The builder hides its own labels on a log axis and these text boxes stand in (D90).
+ */
+function addLogTicks(plan, chart) {
+  const P = plan.plot;
+  const pt = plan.pt;
+  const h = lineHeight(pt);
+  plan.customTicks = { x: false, y: false };
+  if (plan.xBounds?.log && chart.categoryAxis.shown) {
+    plan.customTicks.x = true;
+    for (const v of logTicks(plan.xBounds.min, plan.xBounds.max)) {
+      const w = textWidth(String(v), pt);
+      const x = plan.toSlide(v, plan.valueBounds.min).x;
+      plan.overlays.push({ x: x - w / 2, y: P.y + P.h + 0.04, w, h, text: String(v), fontSize: pt, bold: plan.bold, color: '000000', align: 'center', valign: 'top', role: 'tickLabel' });
+    }
+    // With its labels hidden PowerPoint pulls its axis title up onto the ticks: set below them instead.
+    const t = chart.categoryAxis.title;
+    if (t) {
+      const lines = String(t).split('\n').length;
+      plan.overlays.push({ x: P.x, y: P.y + P.h + 0.06 + h, w: P.w, h: lines * h + 0.04, text: String(t), fontSize: pt, bold: plan.bold, color: '000000', align: 'center', valign: 'top', role: 'categoryTitle' });
+    }
+  }
+  // A log value axis on a bar chart runs along the bottom: left to PowerPoint (rare).
+  if (plan.valueBounds.log && chart.valueAxis.shown && plan.kind !== 'bar') {
+    plan.customTicks.y = true;
+    for (const v of logTicks(plan.valueBounds.min, plan.valueBounds.max)) {
+      const label = formatValue(v, plan.fmt);
+      const w = textWidth(label, pt);
+      const y = CATEGORY_KINDS.has(plan.kind) ? plan.toSlide(0, v).y : plan.toSlide(plan.xBounds.min, v).y;
+      plan.overlays.push({ x: P.x - w - 0.04, y: y - h / 2, w, h, text: label, fontSize: pt, bold: plan.bold, color: '000000', align: 'right', valign: 'middle', role: 'tickLabel' });
     }
   }
 }
@@ -562,6 +635,7 @@ function addReferenceAndQuadrants(plan, spec, chart, pt) {
       } else {
         const y = CATEGORY_KINDS.has(plan.kind) ? plan.toSlide(0, r.value).y : plan.toSlide(plan.xBounds.min, r.value).y;
         plan.lines.push({ x1: P.x, y1: y, x2: P.x + P.w, y2: y, dash: true, role: 'reference' });
+        plan.marks.push({ x: P.x, y: y - 0.03, w: P.w, h: 0.06, line: true });
         const w = textWidth(r.label, pt);
         const box = bestBox(plan, [{ x: P.x + P.w - w, y: y - h1 - 0.02 }, { x: P.x + P.w - w, y: y + 0.02 }, { x: P.x + 0.05, y: y - h1 - 0.02 }, { x: P.x + 0.05, y: y + 0.02 }].map((c) => ({ ...c, w, h: h1 })), plan.frame);
         text(plan, { ...box, text: r.label, align: 'right', role: 'referenceLabel' });
@@ -639,6 +713,10 @@ function addLeadNumbers(plan, spec) {
     // Near places only: a lead number belongs beside its mark, even if it overlaps a little.
     const box = bestBox(plan, candidates.map((c) => ({ ...c, w, h })), area);
     plan.overlays.push({ ...box, text: n.text, fontSize: pt, bold: true, color: R.colours.subject, align: 'center', valign: 'middle', role: 'leadNumber', anchor: at });
+    // Away from its mark (the band above the plot, say), a lead number gets a pointer to it (D90).
+    const ex = clamp(at.x, box.x, box.x + box.w);
+    const ey = clamp(at.y, box.y, box.y + box.h);
+    if (Math.hypot(at.x - ex, at.y - ey) > 0.3) plan.lines.push({ x1: ex, y1: ey, x2: at.x, y2: at.y, dash: false, role: 'pointer' });
   }
 }
 
