@@ -129,7 +129,7 @@ function chartOptions(plan, chart) {
   };
   // A title above the axis is a text box from the layout, not PowerPoint's rotated axis title.
   if (chart.valueAxis.title && valueShown && !plan.overlays.some((o) => o.role === 'axisTitle')) Object.assign(opts, { showValAxisTitle: true, valAxisTitle: chart.valueAxis.title, valAxisTitleFontFace: FONT, valAxisTitleFontSize: pt, valAxisTitleColor: '000000' });
-  if (chart.categoryAxis.title && chart.categoryAxis.shown) Object.assign(opts, { showCatAxisTitle: true, catAxisTitle: chart.categoryAxis.title, catAxisTitleFontFace: FONT, catAxisTitleFontSize: pt, catAxisTitleColor: '000000' });
+  if (chart.categoryAxis.title && chart.categoryAxis.shown && !plan.overlays.some((o) => o.role === 'categoryTitle')) Object.assign(opts, { showCatAxisTitle: true, catAxisTitle: chart.categoryAxis.title, catAxisTitleFontFace: FONT, catAxisTitleFontSize: pt, catAxisTitleColor: '000000' });
   if (kind === 'scatter' || kind === 'bubble') {
     const xb = plan.xBounds;
     Object.assign(opts, {
@@ -187,10 +187,17 @@ async function patchFile(buffer, plan, chart) {
     if (plan.kind === 'scatter' || plan.kind === 'bubble') {
       // PptxGenJS has no log option for the x axis (the first <c:valAx>): patched in (D81).
       if (chart.categoryAxis.log) xml = xml.replace(/(<c:valAx>[\s\S]*?<c:scaling>)/, '$1<c:logBase val="10"/>');
+      // The layout labels a log x axis at 1, 2, 3, 5, 10 … itself (D90): PowerPoint's own labels go.
+      if (plan.customTicks?.x) xml = xml.replace(/(<c:valAx>[\s\S]*?)<c:tickLblPos val="[^"]*"\/>/, '$1<c:tickLblPos val="none"/>');
       // Joined in time order: the subject's points only; other series stay as points.
       if (plan.kind === 'scatter' && chart.joinInTimeOrder) {
         xml = patchSeries(xml, (ser, i) => (chart.series[i]?.role === 'subject' ? ser : unjoin(ser)));
       }
+    }
+    if (plan.customTicks?.y) {
+      // The value axis is the last <c:valAx> (a scatter's second, a category chart's only one).
+      const at = xml.lastIndexOf('<c:valAx>');
+      if (at >= 0) xml = xml.slice(0, at) + xml.slice(at).replace(/<c:tickLblPos val="[^"]*"\/>/, '<c:tickLblPos val="none"/>');
     }
     if (chart && chart.dataLabels === 'subject' && !STACKED_KINDS.has(plan.kind)) {
       xml = patchSeries(xml, (ser, i) => (chart.series[i]?.role === 'subject' ? ser : NO_LABELS(ser)));

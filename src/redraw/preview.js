@@ -65,6 +65,8 @@ export function renderPreview(spec, { createCanvas, background = null, ppi = 120
     ctx.restore();
   }
   for (const o of plan.overlays) {
+    // Chart.js labels its own log axes (D90); the .pptx needs the layout's.
+    if (o.role === 'tickLabel' || o.role === 'categoryTitle') continue;
     if (o.role === 'annotation') {
       ctx.save();
       ctx.fillStyle = '#FFFFFF';

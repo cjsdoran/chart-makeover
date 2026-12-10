@@ -101,6 +101,12 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-RD-11 | CM-8 | Minimum change (D81): the first call's check regenerates for a changed kind, orientation, swapped scatter axes, a changed axis direction or log scale, a changed category order, a new series, a dropped series or point; each passes when `departures` cites an accepted fix; a citation to no accepted fix fails. The Man City reading (`tests/fixtures/readings/MC.reading.json`) with no accepted fixes: a plan with a linear 1-to-30 x axis and invented grey points fails; the original's plan passes | As stated |
 | T-RD-12 | CM-8 | `keep: true` series are filled with every point of the reading series they come from; a series the reading has no values for is dropped in code, listed in `chart.unread`, named on the slide and in the notes (D83) | As stated |
 | T-RD-13 | CM-8 | Builder against the original: a bar chart's categories top to bottom in the reading's order and its value axis left to right (`minMax`), or `maxMin` when reversed; a scatter's x axis `maxMin` with `<c:logBase val="10"/>` when reversed and log; the value-axis title horizontal above the axis when `titleAbove`; the preview matches | As stated |
+| T-RD-14 | CM-8 | Value-axis title from the live run (D90): set back above the axis where the reading has it there; a title repeating the subheading replaced by the reading's axis title | As stated |
+| T-RD-15 | CM-8 | A log x axis labelled 1, 2, 3, 5, 10, 20, 30 by the layout, under the plot at each value's place; PowerPoint's own labels hidden; the axis title below the ticks | As stated |
+| T-RD-16 | CM-8 | Every lead number within 0.3 in of its point, or with a pointer to it | As stated |
+| T-RD-17 | CM-8 | A three-line source ends on the slide and the chart frame ends above it; a one-line source keeps its place | As stated |
+| T-RD-18 | CM-8 | No callout covers the subject's joined line or a horizontal reference line | As stated |
+| T-RD-19 | CM-8 | Points the plan labels in a kept series keep their labels after the refill from the reading | As stated |
 | T-REC-1 | CM-9 | The record opens, A4, footer on every page | As stated |
 | T-REC-2 | CM-9, CM-11 | Header: identity, outcome per stage, app, prompt and rules versions, models | As stated |
 | T-REC-3 | CM-9 | Every lead draft, every Daniel message, every finding with its decision, reason, push-back and final choice | As stated |

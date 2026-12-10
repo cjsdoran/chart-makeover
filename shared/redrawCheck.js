@@ -176,6 +176,34 @@ export function originalDepartures(chart, reading) {
   return out;
 }
 
+/** Where the original's value-axis title sits, from the reading's texts: 'above', 'beside' or null. */
+export function valueTitlePlace(reading) {
+  const t = (reading?.texts?.other ?? []).find((o) => /\b(y|value)[- ]axis title\b/i.test(o?.where ?? ''));
+  if (!t) return null;
+  if (/\babove\b|\btop\b/i.test(t.where)) return 'above';
+  if (/rotat|vertical|beside|\bleft\b/i.test(t.where)) return 'beside';
+  return null;
+}
+
+/**
+ * The value-axis title as the original (D90, from the live Man City run): never a copy of the chart
+ * title (the original's axis title instead), and above the axis where the original has it there.
+ * Code puts these right rather than regenerating: neither is a judgement.
+ */
+function keepValueAxisTitle(data, reading, fixes) {
+  const v = data.chart.valueAxis;
+  const same = (a, b) => norm(a).replace(/\s+/g, ' ') === norm(b).replace(/\s+/g, ' ');
+  if (v.title && data.subheading && same(v.title, data.subheading)) {
+    const original = axisOf(reading, 'y')?.title ?? null;
+    v.title = original && !same(original, data.subheading) ? original : null;
+    fixes.push({ type: 'axisTitleRepeatedSubheading' });
+  }
+  if (v.title && !v.titleAbove && data.chart.kind !== 'bar' && valueTitlePlace(reading) === 'above') {
+    v.titleAbove = true;
+    fixes.push({ type: 'axisTitleAboveKept' });
+  }
+}
+
 /**
  * Minimum change on the first call's chart (D81, D83): kept series are filled from the reading, a
  * series the reading didn't record is dropped and listed in `chart.unread`, and any other change to
@@ -200,9 +228,20 @@ function minimumChange(data, input, fixes) {
     if (!src) continue;
     const xy = XY.has(chart.kind);
     // A scatter point without a number for x can't be placed: left out, so the plan gives the series itself.
-    s.points = valued(src).filter((v) => !xy || Number.isFinite(Number(v.x))).map((v) => ({ x: xy ? Number(v.x) : v.x, y: v.y, ...(v.label ? { label: v.label } : xy ? { label: null } : {}), ...(typeof v.size === 'number' ? { size: v.size } : {}) }));
+    // Labels the plan gives (an accepted fix naming points) are kept on the refilled points (D90).
+    const named = xy ? s.points.filter((p) => p.label) : [];
+    const all = valued(src);
+    const span = (vals) => Math.max(1e-9, (Math.max(...vals) - Math.min(...vals)) * 0.02);
+    const tx = named.length ? span(all.map((v) => Number(v.x)).filter(Number.isFinite)) : 0;
+    const ty = named.length ? span(all.map((v) => v.y)) : 0;
+    const planLabel = (v) => named.find((p) => Math.abs(Number(p.x) - Number(v.x)) <= tx && Math.abs(p.y - v.y) <= ty)?.label ?? null;
+    s.points = valued(src).filter((v) => !xy || Number.isFinite(Number(v.x))).map((v) => {
+      const label = v.label || (xy ? planLabel(v) : null);
+      return { x: xy ? Number(v.x) : v.x, y: v.y, ...(label ? { label } : xy ? { label: null } : {}), ...(typeof v.size === 'number' ? { size: v.size } : {}) };
+    });
     fixes.push({ type: 'keptFromOriginal' });
   }
+  keepValueAxisTitle(data, reading, fixes);
   const accepted = (input.acceptedFixes ?? []).length;
   const errors = [];
   const declared = chart.departures ?? [];

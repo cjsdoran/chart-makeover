@@ -152,9 +152,9 @@ describe('T-RD-11: the first call rejects a change to the original that no accep
     expect(checkReading(seasons).errors[0]).toMatch(/each point's x is its value on the x axis/);
   });
 
-  it('redraw prompt 1.4 drops class style unless a fix asks for it', () => {
+  it('redraw prompt 1.4 and later drops class style unless a fix asks for it', () => {
     const p = loadPrompt('redraw-plan');
-    expect(p.version).toBe('1.4');
+    expect(Number(p.version)).toBeGreaterThanOrEqual(1.4);
     expect(p.text).not.toMatch(/unless it breaks the class style/);
     expect(p.text).toMatch(/Minimum change/);
   });
