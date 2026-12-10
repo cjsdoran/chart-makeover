@@ -1,4 +1,4 @@
-<!-- version: 1.0 · PRD rev 58. From the PRD; edit there first. When a finding matches one of these faults, propose its fix, adapted to the chart in front of you. -->
+<!-- version: 1.1 · PRD rev 58; rotated text added 10 Dec 2026. From the PRD; edit there first. When a finding matches one of these faults, propose its fix, adapted to the chart in front of you. -->
 
 # Fault-and-fix library
 
@@ -31,3 +31,4 @@ When the EM finds one of these faults, it proposes the matching fix. Each is a p
 | A lead that jumps to an action from one chart | The action needs more evidence (e.g. a market-entry call also needs profitability and competitive position) | State the finding the chart supports; name the further analysis the action needs |
 | A standard framework with its axes swapped | Readers misread a familiar layout | Keep the convention (GE matrix: attractiveness vertical); label the dividing lines |
 | Artificial numbers (1–5 scores) in the lead | False precision | Say the finding in words, or use a real number |
+| Rotated text: a vertical axis title, or slanted or vertical category labels | The reader has to tilt their head, which slows the 10-second read | Set the axis title horizontally above the axis, or move the unit into the chart title; for long category labels, turn columns into horizontal bars or shorten the labels |

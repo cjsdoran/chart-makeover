@@ -10,7 +10,7 @@ import { fillRedraw, fillRedrawPart, redrawPlanStage } from '../../netlify/lib/s
 import { planInTwoCalls } from '../../src/redraw/twoCalls.js';
 import { setClientFactoryForTests } from '../../netlify/lib/anthropic.mjs';
 import { loadPrompt } from '../../netlify/lib/prompts.mjs';
-import { REDRAW_REGENERATE, checkRedraw, leadNumberTokens } from '../../shared/redrawCheck.js';
+import { DEPARTURE_TEXT, REDRAW_REGENERATE, checkRedraw, leadNumberTokens } from '../../shared/redrawCheck.js';
 import { checkSchema, schemaText } from '../../shared/schemaCheck.js';
 import { config } from '../../shared/limits.js';
 import { TABLE_STYLE_ID, buildPptx, speakerNotes } from '../../src/redraw/buildPptx.js';
@@ -30,6 +30,8 @@ const BG = `image/jpeg;base64,${readFileSync('assets/template/title-only-bg.jpg'
 const EMU = 914400;
 const R = config.redraw;
 const clone = (o) => structuredClone(o);
+/** The check sent back this kind of change (D81); its message names where. */
+const departed = (errors, change) => (errors ?? []).some((e) => e.startsWith(DEPARTURE_TEXT[change]));
 
 async function unzip(spec) {
   const { bytes, plan } = await buildPptx(spec, { background: BG, dataToSource: ['League average, 2009–2025'] });
@@ -52,12 +54,12 @@ describe('T-RD-1: the redraw check (spec §9.1)', () => {
     expect(r.fixes.map((f) => f.type)).toEqual(['titleReset', 'notesDeclinedReset']);
   });
 
-  it('regenerates for no subject, a lead number missing, an unknown anchor series, chart and table both', () => {
+  it('regenerates for no subject, an unknown anchor series, chart and table both; lead numbers only through a fix (D81)', () => {
     const noSubject = clone(SPECS.line);
     noSubject.chart.series[0].role = 'comparison';
     expect(checkRedraw(noSubject, input).errors).toContain(REDRAW_REGENERATE.subject(0));
-    const missing = { ...clone(SPECS.line), leadNumbers: [] };
-    expect(checkRedraw(missing, input).errors).toContain(REDRAW_REGENERATE.leadNumber('9.8%'));
+    const noLeadNumbers = { ...clone(SPECS.line), leadNumbers: [] };
+    expect(checkRedraw(noLeadNumbers, input).ok).toBe(true);
     const badAnchor = { ...clone(SPECS.line), annotations: [{ text: 'x', anchor: { series: 'Arsenal', x: '2020' } }] };
     expect(checkRedraw(badAnchor, input).errors).toContain(REDRAW_REGENERATE.anchor('Arsenal'));
     const both = { ...clone(SPECS.line), table: SPECS.table.table };
@@ -95,6 +97,9 @@ describe('/api/redraw-plan in two calls (spec §9.1, D80, T-FN-1)', () => {
   const input = () => redrawRequest(atChanges()).input;
   const chartPart = () => {
     const { leadNumbers: _l, annotations: _a, referenceLines: _r, notes: _n, title: _t, ...rest } = clone(SPECS.line);
+    // The canned reading has Man City in 2009 and 2024 only; the canned run's fixes re-cut the years
+    // and add the league average, so the plan cites fix 1 for both changes (D81).
+    rest.chart.departures = [{ change: 'droppedPoints', fix: 1 }, { change: 'newSeries', fix: 1 }];
     return rest;
   };
   const finishPart = (extra = {}) => ({ leadNumbers: SPECS.line.leadNumbers, annotations: SPECS.line.annotations, referenceLines: SPECS.line.referenceLines, notes: { ...SPECS.line.notes, declinedFixes: [] }, ...extra });
@@ -146,15 +151,19 @@ describe('/api/redraw-plan in two calls (spec §9.1, D80, T-FN-1)', () => {
     expect(checkSchema('redraw-spec', second.spec).errors).toEqual([]);
   });
 
-  it('a chart with no subject, or a finish without the lead number, comes back invalid for the retry', async () => {
+  it('a chart with no subject, a change no accepted fix asks for, or an anchor to no series comes back invalid for the retry', async () => {
     const bad = chartPart();
     bad.chart.series[0].role = 'comparison';
     reply(bad);
     expect((await last({ part: 'chart', input: input(), attempt: 1 })).errors).toContain(REDRAW_REGENERATE.subject(0));
-    reply(finishPart({ leadNumbers: [] }));
+    const uncited = chartPart();
+    uncited.chart.departures = [];
+    reply(uncited);
+    expect(departed((await last({ part: 'chart', input: input(), attempt: 1 })).errors, 'newSeries')).toBe(true);
+    reply(finishPart({ leadNumbers: [{ text: '9.8%', anchor: { series: 'Arsenal', x: '2024' } }] }));
     const r = await last({ part: 'finish', input: input(), plannedChart: chartPart(), attempt: 1 });
     expect(r.type).toBe('invalid');
-    expect(r.errors).toContain(REDRAW_REGENERATE.leadNumber('9.8%'));
+    expect(r.errors).toContain(REDRAW_REGENERATE.anchor('Arsenal'));
   });
 
   it('a chart part with overlays in it fails the schema (each call returns only its own part)', async () => {
@@ -232,7 +241,7 @@ describe('T-RD-2: the slide and its master (spec §9.2)', () => {
 });
 
 describe('T-RD-3: the chart XML', () => {
-  it('has no gridlines, no legend, no chart title; Calibri; colours by role', async () => {
+  it('a spec with no gridlines or legend and colours null: none drawn, no chart title, Calibri, colours by role', async () => {
     const { read } = await unzip(SPECS.line);
     const xml = await read('chart');
     expect(xml).not.toContain('<c:majorGridlines');

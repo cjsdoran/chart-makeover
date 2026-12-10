@@ -51,7 +51,12 @@
         "numberFormat",
         "sort",
         "joinInTimeOrder",
-        "quadrants"
+        "quadrants",
+        "gridlines",
+        "legend",
+        "endLabels",
+        "font",
+        "departures"
       ],
       "properties": {
         "kind": {
@@ -82,7 +87,10 @@
               "name",
               "role",
               "illustrative",
-              "cagr"
+              "cagr",
+              "colour",
+              "from",
+              "keep"
             ],
             "properties": {
               "name": {
@@ -153,6 +161,25 @@
                   "null"
                 ],
                 "description": "e.g. '9.8%' for the period, time series only"
+              },
+              "colour": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9A-Fa-f]{6}$",
+                "description": "The original's colour for this series as hex; null takes the colour for its role (only when an accepted fix asks for colours by role, or for a new series)"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The name of the reading's series this one draws, exactly as in the reading; null for a new series"
+              },
+              "keep": {
+                "type": "boolean",
+                "description": "True when no accepted fix changes this series' values: give no values or points, and the app copies every point from the reading"
               }
             }
           }
@@ -165,7 +192,9 @@
             "min",
             "max",
             "log",
-            "shown"
+            "shown",
+            "reversed",
+            "titleAbove"
           ],
           "properties": {
             "title": {
@@ -191,6 +220,14 @@
             },
             "shown": {
               "type": "boolean"
+            },
+            "reversed": {
+              "type": "boolean",
+              "description": "As the original: true when the value axis runs high to low"
+            },
+            "titleAbove": {
+              "type": "boolean",
+              "description": "As the original: true when the axis title sits horizontally above a vertical value axis; false when it is rotated beside it"
             }
           }
         },
@@ -201,7 +238,9 @@
             "title",
             "min",
             "max",
-            "shown"
+            "shown",
+            "log",
+            "reversed"
           ],
           "properties": {
             "title": {
@@ -224,6 +263,14 @@
             },
             "shown": {
               "type": "boolean"
+            },
+            "log": {
+              "type": "boolean",
+              "description": "Scatter and bubble: the x axis on a log scale, as the original"
+            },
+            "reversed": {
+              "type": "boolean",
+              "description": "Scatter and bubble: the x axis running high to low, as the original. Category charts give categories in display order instead"
             }
           }
         },
@@ -276,6 +323,78 @@
               "type": "string"
             }
           }
+        },
+        "gridlines": {
+          "type": "boolean",
+          "description": "As the original, unless an accepted fix removes them"
+        },
+        "legend": {
+          "type": "boolean",
+          "description": "As the original, unless an accepted fix replaces it"
+        },
+        "endLabels": {
+          "type": "boolean",
+          "description": "Series named at the line end (or in a key above columns and bars): as the original, or when an accepted fix asks"
+        },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "bold"
+          ],
+          "properties": {
+            "size": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 12,
+              "maximum": 28,
+              "description": "The original's axis-label size in points; null if unknown"
+            },
+            "bold": {
+              "type": "boolean"
+            }
+          }
+        },
+        "departures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "change",
+              "fix"
+            ],
+            "properties": {
+              "change": {
+                "enum": [
+                  "kind",
+                  "orientation",
+                  "axes",
+                  "axisDirection",
+                  "axisScale",
+                  "categoryOrder",
+                  "droppedPoints",
+                  "newSeries"
+                ]
+              },
+              "fix": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The number of the accepted fix that asks for this change: 1 is the first in acceptedFixes"
+              }
+            }
+          },
+          "description": "Every change to the original's chart kind, orientation, axes, axis direction or scale, category order, points or series, each with the accepted fix that asks for it. Empty when there is none"
+        },
+        "unread": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Set by the app: series the reading didn't record. Leave out"
         }
       }
     },

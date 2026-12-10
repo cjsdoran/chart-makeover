@@ -7,6 +7,7 @@ import { setClientFactoryForTests } from '../../netlify/lib/anthropic.mjs';
 import { STAGE_PROMPTS, loadPrompt, rulesL8L11, stageRules, stageSystemPrompt } from '../../netlify/lib/prompts.mjs';
 import { REGENERATE, checkReview, quotedPassages, verdictOf, wordCount } from '../../shared/reviewCheck.js';
 import { schemaText } from '../../shared/schemaCheck.js';
+import { config } from '../../shared/limits.js';
 import { askDaniel } from '../../src/daniel/askDaniel.js';
 import { fakeClient, readEvents } from '../helpers/fakeAnthropic.js';
 
@@ -203,7 +204,7 @@ describe('T-REV-4: the function', () => {
   it('a good reply: result with data, promptVersion, rulesVersion and the fix types', async () => {
     reply(rev({ verdict: 'pass' }));
     const ev = await final(body1());
-    expect(ev).toMatchObject({ type: 'result', data: { verdict: 'hardStop', stage: 1 }, rulesVersion: expect.stringMatching(/^1\.0/), fixes: ['verdictMismatch'] });
+    expect(ev).toMatchObject({ type: 'result', data: { verdict: 'hardStop', stage: 1 }, rulesVersion: config.rulesVersion, fixes: ['verdictMismatch'] });
     expect(ev.promptVersion.startsWith(`stage1-lead ${loadPrompt('stage1-lead').version}; persona`)).toBe(true);
     const logged = console.log.mock.calls.map((c) => JSON.parse(c[0])).find((l) => l.endpoint === 'review');
     expect(logged).toMatchObject({ round: 'stage1-r1', outcome: 'ok', fixes: ['verdictMismatch'] });

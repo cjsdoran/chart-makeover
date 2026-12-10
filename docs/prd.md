@@ -63,16 +63,18 @@ Stage 2 can send the student back to rewrite the lead, then redraw and re-upload
 
 ## Stage specifications
 
-A stage passes when no hard stop or major finding is still open. A finding counts as closed once the student has accepted its fix, since the redraw will apply it. If the student declines a fix, they give a reason; the EM accepts it or pushes back once, then logs the decision and moves on.
+A stage passes when no hard stop or major finding is still open. A finding counts as closed once the student has accepted its fix, since the redraw will apply it. If the student declines a fix, they give a reason; the EM accepts it or pushes back once; after a push-back the student makes the final choice, and the EM logs it and moves on.
+
+**Front page.** The set-up screen opens with a health warning, in a callout: "Health warning: Daniel is a perfectionist. He will point out even minor flaws." Its instructions say that Daniel works on the lead first, for up to 5 rounds, before he looks at the chart.
 
 **Logic first.** While a hard stop or major finding in Stages 1–2 is open, Daniel says nothing about chart choice or polish: "no point putting lipstick on a pig" (C04). A Stage 4 hard stop, such as a missing source, waits for Stage 4.
 
 | Stage | EM opens with | Student does | Passes when | Cap |
 | --- | --- | --- | --- | --- |
-| 0 Set-up | "Who is this for, and what do they need to decide?" | Uploads the chart; writes one line on audience and decision (Goal and Audience, from the GAME plan) | One chart, readable | — |
-| 1 Lead | "Forget the chart for a minute. What is the one thing you want them to remember?" | Writes the lead, then rewrites it after each critique | No hard stop or major lead rule (L1–L12) fails | 5 rounds |
+| 0 Set-up | "Send me the one chart you want to work on: a PowerPoint slide, a PDF page or a photo. Who is this for, and what do they need to decide?" | Uploads the chart (with a .pptx, optionally a PDF or picture of the same slide); writes one line on audience and decision (Goal and Audience, from the GAME plan); ticks whether the values are illustrative | One chart, readable | — |
+| 1 Lead | "Forget the chart for a minute. What is the one thing you want them to remember?" | Writes the lead, then rewrites it after each critique, or moves on with it at any round ("Move on with this lead") | No hard stop or major lead rule (L1–L12) fails | 5 rounds |
 | 2 Data fit | First confirms its reading of the chart ("I read this as commercial revenue by club, 2009–24, £m. Right?"), then: "Does this data prove your lead?" | Corrects the reading; accepts or declines each fix; may rewrite the lead (back to Stage 1); if the new lead needs a different chart, redraws and re-uploads it | D rules closed | 3 rounds |
-| 3 Chart choice | "What kind of comparison are you making?" | Names the comparison type; accepts or declines each fix | C rules closed | 3 rounds |
+| 3 Chart choice | "What kind of comparison are you making?" | Names the comparison type (items, time, distribution, composition, relationship, framework, or something else); accepts or declines each fix | C rules closed | 3 rounds |
 | 4 Polish | Goes straight to issues | Accepts or declines each fix | No hard stop open; P rules closed | 3 rounds |
 | 5 Fit check | Shows the planned page: the agreed lead and the accepted fixes | Confirms, or reopens one stage | F rules pass | 1 reopen |
 | Make the changes | Button appears | Downloads the .pptx; can change fix choices and build it again | — | — |
@@ -81,13 +83,13 @@ A stage passes when no hard stop or major finding is still open. A finding count
 
 1. Rounds 1–2: critique only. The EM names the rules that fail and says what the lead must do ("State the conclusion, with the number"), and asks one question to draw it out ("So what? What should they do differently?").
 2. Round 3, if a hard stop or major rule still fails: the EM offers one stronger version, built only from the student's own words, the numbers on the chart and the stated audience, and may point to the finding that fits the client (C03). The student must still type the final lead, and may adopt the offer.
-3. Round 5: the EM moves on with the best version so far. The record flags what is still weak.
+3. Round 5: the EM moves on with the best version so far. The record flags what is still weak. Rounds count across the run: a route back to Stage 1 adds 3 more, and the offer comes from the third lead round overall. A lead sent unchanged uses no round. Stage 1 findings show as a list under the EM's message, and the student closes them by rewriting the lead. The student need not use all 5 rounds: after any round, "Move on with this lead" keeps the latest lead and opens Stage 2. If the EM still has a hard stop or major finding open, the app asks first ("Daniel still has open issues with this lead. Move on anyway?"), and the record flags what was open, as at the cap.
 
 **Routing back.** In Stage 2 or Stage 5, if the data cannot prove the lead, the EM offers two routes: rewrite the lead (back to Stage 1), or keep it and name the data needed. The second route goes into the redraw as illustrative values, and onto the "data you must source" list. When the new lead needs a different chart (C08: from "spend drives sales" to "a weak correlation"), Daniel asks the student to redraw it and upload the new chart before Stage 3. Stages 3–5 review the new upload, and the record keeps both.
 
 ## Rule library
 
-The EM tests the work against 53 rules across the five stages. Each finding cites a rule ID. Severity orders the findings and decides whether a stage passes. Severities were set by Chris in calibration run 1 (14 Nov 2026).
+The EM tests the work against 54 rules across the five stages. Each finding cites a rule ID. Severity orders the findings and decides whether a stage passes. Severities were set by Chris in calibration run 1 (14 Nov 2026).
 
 Source key: CC = Crafting Charts deck · WM = Writing Messages for Charts exercise · MC = [Teaching note: Man City](https://claude.ai/artifact/2gxNXpKFBy9scYxoSP4RRV) · SC3 = [Same Chart, Three Clients](https://claude.ai/artifact/LdY6EcQPYMe1jeBCXE7t41) · SG = class slide style guide · v1 = the 15 Oct checklist · Cal = Chris's calibration notes, 14 Nov 2026 (test chart in brackets).
 
@@ -161,6 +163,7 @@ Model leads, from Chris's calibration notes: "Vietnam is the fastest growing roo
 | P11 | Dummy-chart label | Dummy data marked "Illustrative data" | Minor | Common Module |
 | P12 | Engaging | Optional: one device that helps the reader engage without adding noise | Suggestion | CC |
 | P13 | Reference lines labelled | Dotted and average lines say what they mark | Minor | Cal (C10) |
+| P14 | All text horizontal | Every word on the chart reads left to right: no rotated axis titles, no slanted or vertical category labels. Don't make the reader tilt their head | Major | Chris (10 Dec 2026) |
 
 ### Stage 5 — Fit check
 
@@ -204,6 +207,7 @@ When the EM finds one of these faults, it proposes the matching fix. Each is a p
 | A lead that jumps to an action from one chart | The action needs more evidence (C09: profitability, competitive position) | State the finding the chart supports; name the further analysis the action needs | Cal (C09, C10) |
 | A standard framework with its axes swapped | Readers misread a familiar layout | Keep the convention (GE matrix: attractiveness vertical); label the dividing lines | Cal (C10) |
 | Artificial numbers (1–5 scores) in the lead | False precision | Say the finding in words, or use a real number | Cal (C10) |
+| Rotated text: a vertical axis title, or slanted or vertical category labels | The reader has to tilt their head, which slows the 10-second read | Set the axis title horizontally above the axis, or move the unit into the chart title; for long category labels, turn columns into horizontal bars or shorten the labels | Chris |
 
 ## Feedback format
 
@@ -213,7 +217,7 @@ Each EM message in the chat runs issues first, then fixes, and can be read in un
 2. **One line on what works**, only if something genuinely does. Never inflated.
 3. **Issues:** up to three, majors first, one per root cause: rules that point at the same fault become one issue with one fix (C07). Each names its rule ID and where it is (the words in the lead, or the place on the page).
 4. **Fixes:** one per issue, specific enough to act on ("Index each club to the league average"). Shown as a checklist the student accepts or declines.
-5. **Minor issues** in one line, not explained.
+5. **Minor issues** in one line, not explained. Their fixes sit in a collapsed checklist with "Accept all": they never hold up a stage, and accepted ones go into the redraw.
 6. **Next step or question** to the student.
 
 **Pushing back.** When the lead has no conclusion, Daniel hands the chart back and asks what the student wants to say; he does not find the conclusion in the data for them (C05). When the lead's logic fails, he demolishes it first and asks for a new lead before any chart comment (C08).
@@ -228,14 +232,14 @@ Each EM message in the chat runs issues first, then fixes, and can be read in un
 
 ## Make these changes
 
-After Stage 5, a "Make these changes" button builds one editable PowerPoint slide. It contains the agreed lead and only the fixes the student accepted, with illustrative values. It is a dummy chart for the student to rebuild with real data, not a finished slide.
+After Stage 5, a "Make these changes" button builds one editable PowerPoint slide. It contains the agreed lead and only the fixes the student accepted, with illustrative values. Minimum change: everything no accepted fix touches keeps the original's form and format (chart type, which measure is on which axis, axis direction, order and scale, every series and data point, colours, fonts, labels and number formats), and each accepted fix is made with the smallest change that does it. The rows below say how a fix is drawn once the student has accepted it. It is a dummy chart for the student to rebuild with real data, not a finished slide.
 
 | Element | Specification |
 | --- | --- |
 | File | .pptx built in the browser with PptxGenJS to match HKUST_class_template.pptx: a slide master that reuses the template's own background images (logo and crest untouched), the Title Only geometry of the chart exemplar (slide 8), slide number |
 | Title | The agreed lead: 24pt bold, navy 1F497D, two lines at most |
-| Subheading | Chart title in ALL CAPS: what the data is, units, period (e.g. "COMMERCIAL REVENUE INDEX VS LEAGUE AVERAGE, 2008/09–2024/25") |
-| Chart | Native, editable PowerPoint chart. Calibri 16–18pt bold, black axes, no gridlines, no legend, no chart title. Subject in blue 033D93, comparison set in grey BFBFBF, further series in C00000, 008000, FFC000. Series labelled directly at the line end |
+| Subheading | The original's chart title; rewritten in ALL CAPS as what the data is, units and period only when the student accepted that fix (P3), e.g. "COMMERCIAL REVENUE INDEX VS LEAGUE AVERAGE, 2008/09–2024/25" |
+| Chart | Native, editable PowerPoint chart of the same type and orientation as the original, with the same axes, series, data points, colours and labels. Class style comes in only through accepted fixes: no gridlines or legend (P4, P5); subject in blue 033D93, comparison set in grey BFBFBF, further series in C00000, 008000, FFC000 (C5); series labelled at the line end (P5); all text horizontal, axis titles above the axis (P14) |
 | Annotations | White rounded speech bubbles with a 0.75pt black outline, 16–18pt, marking the proof of the lead (turning point, gap, % change) |
 | Lead numbers | Every number in the lead appears on the chart in 24pt bold, in the subject's blue 033D93, beside the mark it describes |
 | Growth | CAGR % for the period beside each series at the right end, or in the chart title |
@@ -244,13 +248,13 @@ After Stage 5, a "Make these changes" button builds one editable PowerPoint slid
 | Reference lines | Labelled with what they mark |
 | Frameworks | Standard layout kept (GE matrix: market attractiveness vertical, competitive position horizontal) |
 | Tables | Native table, Medium Style 2 – Accent 6, first column bold |
-| Values | Illustrative. Read from the original where legible; where an accepted fix needs data the chart lacks (an index, a new series), shaped to show the agreed lead if the data comes out as expected |
+| Values | Every data point the original shows, read from it where legible; none dropped unless an accepted fix removes it. New, illustrative values only where an accepted fix needs data the chart lacks (an index, a new series), shaped to show the agreed lead if the data comes out as expected |
 | Labels | "Illustrative data" on the slide and in the file name |
 | Source line | The original's source, 12pt regular, at the slide foot |
 | Speaker notes | The agreed lead; accepted fixes; declined fixes and reasons; "Data you must source": each series built from invented values |
 | File name | `MGMT5760_<Case>_ChartMakeover_<StudentID>_<AttemptID>_illustrative.pptx` |
 
-The student can change their fix choices and build again; each version goes into the record. The redraw never adds a second chart, never changes the lead, and never applies a declined fix.
+The student can change their fix choices and build again; each version goes into the record. The redraw never adds a second chart, never changes the lead, never applies a declined fix, and never changes anything no accepted fix asks for: no swapped or reversed axes, no dropped data points, no new chart type.
 
 The EM's last message: "This is a dummy chart. Before it goes in the deck, replace the illustrative values with real data and check the source."
 
@@ -258,15 +262,15 @@ The EM's last message: "This is a dummy chart. Before it goes in the deck, repla
 
 | ID | Requirement |
 | --- | --- |
-| CM-1 | Accept one chart as .pptx (one slide), .pdf (one page) or an image (.png, .jpg, .heic, with HEIC converted on upload). Reject anything more with an in-world message: "One chart, please." |
+| CM-1 | Accept one chart as .pptx (one slide), .pdf (one page) or an image (.png, .jpg, .heic, with HEIC converted on upload). Reject anything more with an in-world message: "One chart, please." A .pptx may add a PDF or picture of the same slide, so the EM sees it. Up to 3 tries when the EM can't read the chart. The chart's text passes the Common Module's case detector. |
 | CM-2 | Render the page as an image the vision model can read, small text included. For .pptx, also read the native chart data and the text from the file |
 | CM-3 | Set-up asks for one line on audience and decision; required |
 | CM-4 | Stage engine runs the five stages in order, applying the gates, caps and routing back described in Stage specifications |
-| CM-5 | Lead help: no lead wording before round 3; one offered version at round 3 if a hard stop or major rule still fails; move on after round 5 |
+| CM-5 | Lead help: no lead wording before round 3; one offered version at round 3 if a hard stop or major rule still fails; move on after round 5, or earlier when the student presses "Move on with this lead" |
 | CM-6 | Review engine returns structured findings per stage from the rule library and the fault-and-fix library, grouping rules that share a root cause into one finding |
 | CM-7 | Chat view: the EM thread, a stage tracker showing the current stage, and fixes as a checklist the student accepts or declines (a decline requires a reason) |
-| CM-8 | "Make these changes" builds the .pptx described above from accepted fixes only; it can be rebuilt after the student changes their choices. Built in the browser with PptxGenJS; no server-side file generation |
-| CM-9 | The record PDF (Common Module) adds: every lead draft, findings and decisions per stage, an image of the original, and a browser-rendered preview of the redrawn chart |
+| CM-8 | "Make these changes" builds the .pptx described above from accepted fixes only, each with the minimum change, and everything else as in the original; it can be rebuilt after the student changes their choices. Built in the browser with PptxGenJS; no server-side file generation |
+| CM-9 | The record PDF (Common Module; for the student's own file, Canvas upload optional) adds: every lead draft, findings and decisions per stage, an image of the original, and a browser-rendered preview of the redrawn chart |
 | CM-10 | EM reply within 20 seconds and redraw within 60 seconds, for 95% of turns |
 | CM-11 | Prompts, rule library and fault library are versioned, with the version printed on the record |
 | CM-12 | Re-upload: when the lead agreed at Stage 1 or 2 needs a different chart, accept a new upload and run Stages 3–5 on it; the record keeps both charts |
@@ -305,3 +309,14 @@ The EM's last message: "This is a dummy chart. Before it goes in the deck, repla
 - [ ] Check time per run against the 20–30 minute estimate in the pilot
 
 **Calibration:** run 1 done on 14 Nov 2026 (10 test charts). Next, run 2: draft Daniel's stage prompts from these rules and run them on the same 10 charts, for Chris to mark agree or disagree.
+
+## Change log
+
+| Version | Date | IDs | Change |
+| --- | --- | --- | --- |
+| rev 58 | 14 Nov 2026 | All | Calibration run 1 folded in: severities, rules L11, L12, D10, C11, C12, P13, logic first, one finding per root cause, re-upload |
+| Build M0 | 15 Nov 2026 | CM-1, CM-3, CM-4, CM-5, CM-7, CM-9 | Chris's answers at milestone 0: opening message; optional same-slide PDF or picture for a .pptx; illustrative-values tickbox; case detector on the chart's text; 3 tries for an unreadable chart; comparison options; minor fixes as a non-gating checklist; lead rounds counted across the run (3 more on a route back; an unchanged lead uses no round); the student's final choice after a push-back; Stage 1 findings as a list; record for the student's own file |
+| Rule P14 | 10 Dec 2026 | CM-6, CM-8 | New Stage 4 rule P14, major: all text on the chart horizontal (no rotated axis titles or labels). Fault-and-fix row added; the redraw keeps all text horizontal. Rule library now 54 rules |
+| Front page | 10 Dec 2026 | CM-3, CM-5 | Health warning on the set-up screen (Daniel is a perfectionist and will point out even minor flaws); the instructions say Daniel works on the lead first, for up to 5 rounds |
+| Move on | 10 Dec 2026 | CM-4, CM-5, CM-7 | "Move on with this lead" button in Stage 1: the student can keep the latest lead and go to Stage 2 after any round, with a confirmation if a hard stop or major is still open; the record flags what was open |
+| Minimum change | 10 Dec 2026 | CM-8 | The redraw makes only the accepted fixes, each with the smallest change; everything else keeps the original's form and format, and class style comes in only through accepted fixes. From Chris's test, where the redraw reversed the axes and dropped data points |

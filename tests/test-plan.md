@@ -85,9 +85,9 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-CHAT-6 | CM-5 | The offer shows in a quoted box; **Use this as a starting point** copies it into the lead box but doesn't send it | As stated |
 | T-CHAT-7 | CM-7 | Waiting line "Daniel is … N s"; **Ask Daniel again** after a failure reruns only that call | As stated |
 | T-CHAT-8 | CM-7 | Stage 1 findings show as a compact list without accept or decline | As stated |
-| T-RD-1 | CM-8 | The redraw check: title equals the agreed lead; one subject series; every lead number in `leadNumbers`; ≤ 3 annotations; source starts "Source: "; declined fixes listed. Failures regenerate | As stated |
+| T-RD-1 | CM-8 | The redraw check: title equals the agreed lead; one subject series; ≤ 3 annotations; source starts "Source: "; declined fixes listed. Failures regenerate | As stated |
 | T-RD-2 | CM-8 | Built .pptx (unzipped in the test): A4 10.83 × 7.5 in; master background is the template image; title text, size 24, bold, colour 1F497D at the Title Only position; slide number present; no footer text | As stated |
-| T-RD-3 | CM-8 | Chart XML: no gridlines, no legend, no chart title; Calibri; series colours by role (033D93, BFBFBF, then C00000, 008000, FFC000) | As stated |
+| T-RD-3 | CM-8 | Chart XML as the spec says (D81): gridlines and legend only when the spec has them; no chart title; Calibri; each series in its `colour`, or by role when null (033D93, BFBFBF, then C00000, 008000, FFC000); a scatter joined in time order joins the subject only | As stated |
 | T-RD-4 | CM-8 | Kinds: line, column, bar, stacked, 100%, waterfall (transparent base series), scatter with lines, bubble, table (style `{93296810-A885-4BE3-A3E7-6D5BEEA58F35}`) each build and reopen in jszip | As stated |
 | T-RD-5 | CM-8 | `valueToSlide`: a lead number is placed within 0.2 in of its point for a known spec | As stated |
 | T-RD-6 | CM-8 | "Illustrative data" on the slide; file name `MGMT5760_<Case>_ChartMakeover_<StudentID>_<AttemptID>_illustrative.pptx` with characters stripped | As stated |
@@ -95,6 +95,9 @@ Unit and e2e tests run with every model call mocked (no cost). The read test (RT
 | T-RD-8 | CM-8 | A declined fix never appears in the spec sent to the builder; changing choices and **Build again** adds a version | As stated |
 | T-RD-9 | CM-8 | `redrawable: false` shows Daniel's reason and no download | As stated |
 | T-RD-10 | CM-9 | The Chart.js preview renders each kind to a PNG | As stated |
+| T-RD-11 | CM-8 | Minimum change (D81): the first call's check regenerates for a changed kind, orientation, swapped scatter axes, a changed axis direction or log scale, a changed category order, a new series, a dropped series or point; each passes when `departures` cites an accepted fix; a citation to no accepted fix fails. The Man City reading (`tests/fixtures/readings/MC.reading.json`) with no accepted fixes: a plan with a linear 1-to-30 x axis and invented grey points fails; the original's plan passes | As stated |
+| T-RD-12 | CM-8 | `keep: true` series are filled with every point of the reading series they come from; a series the reading has no values for is dropped in code, listed in `chart.unread`, named on the slide and in the notes (D83) | As stated |
+| T-RD-13 | CM-8 | Builder against the original: a bar chart's categories top to bottom in the reading's order and its value axis left to right (`minMax`), or `maxMin` when reversed; a scatter's x axis `maxMin` with `<c:logBase val="10"/>` when reversed and log; the value-axis title horizontal above the axis when `titleAbove`; the preview matches | As stated |
 | T-REC-1 | CM-9 | The record opens, A4, footer on every page | As stated |
 | T-REC-2 | CM-9, CM-11 | Header: identity, outcome per stage, app, prompt and rules versions, models | As stated |
 | T-REC-3 | CM-9 | Every lead draft, every Daniel message, every finding with its decision, reason, push-back and final choice | As stated |
@@ -142,6 +145,8 @@ Built and passing (`npm test`, 20 files; `npm run e2e`): T-RD-1..10 (`tests/unit
 - T-E2E-1 uses the canned Stage 1 (four rounds, not two) and declines and pushes back in Stage 3, where the canned reviews do it.
 
 P-3 ran live on 16 Nov 2026 (`pilot/run-2026-11-16-redraw/report.md`, slides and PowerPoint renders beside it): 8 of 9 cases built and, after the layout fixes in spec D78, pass the style guide's QA list by eye; C01 has no plan inside the 24 s budget (spec D77, Q17). Plans took 10.6–21.7 s.
+
+P-3 rerun with minimum change (spec D81–D85, 10 Dec 2026, `pilot/run-2026-12-10-redraw-minchange/` and `run-2026-12-10-redraw-c06/`): 9 of 9 cases planned, calls 4.2–18.7 s; every change to an original cites an accepted fix that asks for it. T-RD-11..13 in `tests/unit/minimum-change.test.mjs`. Chris's Man City case is reproduced and fixed in `pilot/repro-mancity/` (before and after slides).
 
 P-3 rerun with the plan in two calls (spec D80, `pilot/run-2026-11-16-redraw-split/`): 9 of 9 cases, every call on its first attempt, 3.1–13.2 s per call, 20.6 s for the slowest case (C01); all nine slides pass the QA list by eye. The /api/redraw-plan tests cover both parts, the merged check, and the browser helper repeating only a failed second call.
 

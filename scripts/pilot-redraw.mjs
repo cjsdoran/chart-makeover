@@ -16,7 +16,7 @@ import { buildPptx } from '../src/redraw/buildPptx.js';
 import { renderPreview } from '../src/redraw/preview.js';
 import { redrawFileName } from '../src/redraw/fileName.js';
 import { planInTwoCalls } from '../src/redraw/twoCalls.js';
-import { checkRedraw, leadNumberTokens } from '../shared/redrawCheck.js';
+import { checkRedraw, originalDepartures } from '../shared/redrawCheck.js';
 import { config } from '../shared/limits.js';
 import { redrawPlanStage } from '../netlify/lib/stages.mjs';
 import { callModel } from '../netlify/lib/anthropic.mjs';
@@ -103,12 +103,15 @@ export function qaChecks(spec, plan, input) {
   const outside = plan.overlays.filter((o) => o.x < b.x - 1e-6 || o.y < b.y - 1e-6 || o.x + o.w > b.x + b.w + 1e-6 || o.y + o.h > b.y + b.h + 1e-6);
   add('title is the agreed lead, word for word', spec.title === input.lead);
   add('title fits two lines (about 120 characters at 24 pt)', spec.title.length <= 120, `${spec.title.length} characters`);
-  add('subheading in capitals', plan.subheading.text === plan.subheading.text.toUpperCase(), `${plan.subheading.fontSize} pt`);
   add('nothing below 12 pt', plan.overlays.every((o) => o.fontSize >= 12) && plan.subheading.fontSize >= 12);
   add('nothing outside the body zone', outside.length === 0, outside.map((o) => o.text).join('; '));
   add('"Illustrative data" on the slide', plan.illustrative.text === R.illustrativeLabel);
   add('source line starts "Source: "', spec.source.startsWith('Source: '), spec.source);
-  add('every lead number on the chart', leadNumberTokens(input.lead).every((t) => spec.leadNumbers.some((n) => n.text.includes(t.replace(/\s/g, '')) || n.text.includes(t))), spec.leadNumbers.map((n) => n.text).join(', ') || 'none');
+  // Minimum change (D81): every change to the original is one an accepted fix asks for.
+  const declared = spec.chart?.departures ?? [];
+  const changes = originalDepartures(spec.chart, input.reading);
+  add('no change to the original without an accepted fix', changes.every((d) => declared.some((x) => x.change === d.change)), changes.map((d) => `${d.change}${d.detail ? ` (${d.detail})` : ''}: fix ${declared.find((x) => x.change === d.change)?.fix ?? 'none'}`).join('; ') || 'none');
+  add('series not read are named on the slide', !(spec.chart?.unread ?? []).length || Boolean(plan.unreadNote), (spec.chart?.unread ?? []).join('; ') || 'none');
   add('lead numbers placed', plan.overlays.filter((o) => o.role === 'leadNumber').length === spec.leadNumbers.length);
   add('one chart', Boolean(spec.chart) !== Boolean(spec.table));
   add('declined fixes in the notes', JSON.stringify(spec.notes.declinedFixes) === JSON.stringify(input.declinedFixes.map(({ fix, reason }) => ({ fix, reason }))), `${input.declinedFixes.length} declined`);
@@ -209,7 +212,7 @@ async function main() {
     rows.push(`| ${id} | ${spec.chart?.kind ?? 'table'}; ${misses.length ? `${misses.length} QA miss(es): ${misses.map((x) => x.check).join('; ')}` : `${checks.length} code checks pass`} | ${(time / 1000).toFixed(1)} s |`);
     lines.push(`**Kind:** ${spec.chart?.kind ?? 'table'} · **Subheading:** ${spec.subheading}`, '', `**File:** ${fileName} · preview \`${id}.preview.png\``, '');
     lines.push('| QA check (code) | | Detail |', '| --- | --- | --- |', ...checks.map((x) => `| ${x.check} | ${x.ok ? '✓' : '✗'} | ${String(x.detail).replace(/\|/g, '/')} |`), '');
-    lines.push('**By eye in PowerPoint:** title position, subheading present, overlays clear of the marks, colours by role, series labelled at the end, no gridlines or legend, slide number, notes filled.', '');
+    lines.push('**By eye in PowerPoint, against the original (minimum change, D81):** same chart type, orientation, axes, axis direction and scale, category order, every point; colours, gridlines, legend and labels as the original unless an accepted fix changed them; each accepted fix made; title position, overlays clear of the marks, slide number, notes filled.', '');
     lines.push('**Accepted fixes it was given:**', '', ...input.acceptedFixes.map((f) => `- S${f.stage} ${f.rules.join('/')}: ${f.fix}`), '');
     if (input.declinedFixes.length) lines.push('**Declined (must not appear):**', '', ...input.declinedFixes.map((f) => `- ${f.fix} (reason: ${f.reason})`), '');
     lines.push('**Notes: data you must source:**', '', ...(spec.notes.dataToSource.length ? spec.notes.dataToSource.map((d) => `- ${d}`) : ['- (none listed)']), '');

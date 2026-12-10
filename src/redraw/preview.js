@@ -38,6 +38,7 @@ export function renderPreview(spec, { createCanvas, background = null, ppi = 120
   box(plan.title, { color: R.title.color, bold: true, align: 'left', valign: 'middle' });
   box(plan.subheading, { color: '000000', bold: true, align: 'left', valign: 'middle' });
   box(plan.illustrative);
+  if (plan.unreadNote) box(plan.unreadNote);
   box({ ...plan.source, bold: false, color: '000000', valign: 'top' });
   box({ ...R.slideNumber, text: '1', fontSize: 12, bold: false, color: '000000', align: 'right', valign: 'middle' });
 
@@ -81,8 +82,11 @@ export function renderPreview(spec, { createCanvas, background = null, ppi = 120
 
 function chartConfig(chart, plan, px, fontPx) {
   const { kind, plot: P, frame: F, valueBounds: vb, colours } = plan;
-  const pt = R.chartFontSize;
-  const tickFont = { family: FONT_STACK, size: fontPx(pt), weight: 'bold' };
+  const pt = plan.pt;
+  const tickFont = { family: FONT_STACK, size: fontPx(pt), weight: plan.bold ? 'bold' : 'normal' };
+  // As the .pptx (D81): gridlines, legend, axis direction and log scale as the spec says.
+  const grid = { display: Boolean(chart.gridlines), color: '#D9D9D9' };
+  const titleAbove = plan.overlays.some((o) => o.role === 'axisTitle');
   const left = px(P.x - F.x);
   const bottom = px(F.y + F.h - (P.y + P.h));
   const padding = { top: px(P.y - F.y), right: px(F.x + F.w - (P.x + P.w)), left: 0, bottom: 0 };
@@ -91,12 +95,12 @@ function chartConfig(chart, plan, px, fontPx) {
   const valueShown = chart.valueAxis.shown && !STACKED_KINDS.has(kind) && kind !== 'waterfall';
   const valueScale = (axis) => ({
     type: vb.log ? 'logarithmic' : 'linear',
-    min: vb.min, max: vb.max,
+    min: vb.min, max: vb.max, reverse: Boolean(chart.valueAxis.reversed),
     display: valueShown,
-    grid: { display: false, drawTicks: valueShown },
+    grid: { ...grid, drawTicks: valueShown },
     border: axisLine,
     ticks: { font: tickFont, color: '#000000', ...(vb.unit ? { stepSize: vb.unit } : {}), callback: (v) => formatValue(Number(v), plan.fmt) },
-    title: title(valueShown ? chart.valueAxis.title : null),
+    title: title(valueShown && !titleAbove ? chart.valueAxis.title : null),
     stacked: STACKED_KINDS.has(kind) || kind === 'waterfall',
     afterFit: (s) => { if (axis === 'y') s.width = left; else s.height = bottom; },
   });
@@ -111,8 +115,8 @@ function chartConfig(chart, plan, px, fontPx) {
     afterFit: (s) => { if (axis === 'y') s.width = left; else s.height = bottom; },
   });
   const numberScale = (axis, b, t) => ({
-    type: 'linear', min: b.min, max: b.max,
-    grid: { display: false }, border: axisLine,
+    type: b.log ? 'logarithmic' : 'linear', min: b.min, max: b.max, reverse: Boolean(chart.categoryAxis.reversed),
+    grid, border: axisLine,
     ticks: { font: tickFont, color: '#000000', ...(b.unit ? { stepSize: b.unit } : {}) },
     title: title(t),
     afterFit: (s) => { if (axis === 'y') s.width = left; else s.height = bottom; },
@@ -120,7 +124,7 @@ function chartConfig(chart, plan, px, fontPx) {
   const base = {
     responsive: false, animation: false, devicePixelRatio: 1,
     layout: { padding },
-    plugins: { legend: { display: false }, title: { display: false }, tooltip: { enabled: false } },
+    plugins: { legend: { display: Boolean(chart.legend), position: 'top', labels: { font: tickFont, color: '#000000' } }, title: { display: false }, tooltip: { enabled: false } },
   };
   // Chart.js draws an array label on several lines, as PowerPoint draws the wrapped names.
   const cats = (plan.categoryLabels ?? chart.categories.map(String)).map((l) => (l.includes('\n') ? l.split('\n') : l));
@@ -165,7 +169,8 @@ function chartConfig(chart, plan, px, fontPx) {
       datasets: chart.series.map((s, i) => ({
         data: s.points.filter((p) => p.y !== null).map((p) => ({ x: Number(p.x), y: p.y, ...(isBubble ? { r: px(plan.bubbleRadius(p.size)) } : {}) })),
         backgroundColor: hex(colours[i]), borderColor: hex(colours[i]),
-        showLine: !isBubble && chart.joinInTimeOrder, borderWidth: fontPx(2), pointRadius: isBubble ? undefined : fontPx(4.5),
+        label: s.name,
+        showLine: !isBubble && chart.joinInTimeOrder && s.role === 'subject', borderWidth: fontPx(2), pointRadius: isBubble ? undefined : fontPx(4.5),
       })),
     },
     options: { ...base, scales: { x: numberScale('x', plan.xBounds, chart.categoryAxis.title), y: valueScale('y') } },
@@ -174,7 +179,7 @@ function chartConfig(chart, plan, px, fontPx) {
 
 /** The labels the .pptx draws natively: point values, and segment values in stacks. */
 function drawDataLabels(ctx, chart, plan, px, fontPx) {
-  const pt = R.chartFontSize;
+  const pt = plan.pt;
   const { kind } = plan;
   const label = (textIn, x, y, colour, align = 'center') => drawText(ctx, { x: x - 1, y: y - 0.16, w: 2, h: 0.32, text: textIn, fontSize: pt, bold: true, color: colour, align }, px, fontPx);
   if (plan.stacks) {

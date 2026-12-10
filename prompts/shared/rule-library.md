@@ -1,4 +1,4 @@
-<!-- version: 1.0 · PRD rev 58, calibrated 14 Nov 2026. From the PRD; edit there first. The function inserts only the current stage's table into each stage prompt (plus L8 and L11 for Stage 5). -->
+<!-- version: 1.1 · PRD rev 58, calibrated 14 Nov 2026; P14 added 10 Dec 2026. From the PRD; edit there first. The function inserts only the current stage's table into each stage prompt (plus L8 and L11 for Stage 5). -->
 
 # Rule library
 
@@ -72,6 +72,7 @@ Shapes of strong leads (Chris's calibration notes, with the specifics removed): 
 | P11 | Dummy-chart label | Dummy data marked "Illustrative data" | Minor |
 | P12 | Engaging | Optional: one device that helps the reader engage without adding noise | Suggestion |
 | P13 | Reference lines labelled | Dotted and average lines say what they mark | Minor |
+| P14 | All text horizontal | Every word on the chart reads left to right: no rotated axis titles, no slanted or vertical category labels. Don't make the reader tilt their head | Major |
 
 ### Stage 5 — Fit check
 
