@@ -11,7 +11,7 @@ const library = readFileSync('prompts/shared/rule-library.md', 'utf8');
 describe('T-RULES-1', () => {
   it('node scripts/rules-from-prd.mjs --check passes', () => {
     const out = execFileSync(process.execPath, ['scripts/rules-from-prd.mjs', '--check'], { encoding: 'utf8' });
-    expect(out).toMatch(/^OK: 53 rules match docs\/prd.md/);
+    expect(out).toMatch(/^OK: 54 rules match docs\/prd.md/);
   });
 
   it('config/rules.json is what the PRD generates', () => {

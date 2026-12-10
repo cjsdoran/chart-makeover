@@ -191,7 +191,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "In the order shown: left to right, or top to bottom for horizontal bars"
         },
         "series": {
           "type": "array",
@@ -312,6 +313,14 @@
               },
               "shown": {
                 "type": "boolean"
+              },
+              "log": {
+                "type": "boolean",
+                "description": "True when this axis is on a log scale"
+              },
+              "reversed": {
+                "type": "boolean",
+                "description": "True when this axis runs high to low (left to right, or bottom to top): e.g. league position 30 to 1. min and max stay the lowest and highest values"
               }
             }
           }

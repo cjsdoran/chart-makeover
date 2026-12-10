@@ -14,10 +14,13 @@ export const CATEGORY_KINDS = new Set(['line', 'column', 'bar', 'stackedColumn',
 export const STACKED_KINDS = new Set(['stackedColumn', 'stacked100']);
 const DARK = new Set([COLOURS.subject, ...COLOURS.others.slice(0, 2)]);
 
-/** Colours by role (PRD): subject blue, comparison grey, others in order. */
+const HEX = /^[0-9A-Fa-f]{6}$/;
+
+/** Each series' own colour, as the original (D81); null takes its role's: subject blue, comparison grey, others in order. */
 export function seriesColours(series) {
   let other = 0;
   return series.map((s) => {
+    if (HEX.test(s.colour ?? '')) return s.colour.toUpperCase();
     if (s.role === 'subject') return COLOURS.subject;
     if (s.role === 'comparison') return COLOURS.comparison;
     const c = COLOURS.others[other % COLOURS.others.length];
@@ -153,8 +156,11 @@ export function waterfallSteps(series) {
  */
 export function planSlide(spec) {
   const body = R.bodyZone;
-  const pt = R.chartFontSize;
+  // The original's axis-label size and weight (D81), never below 12 pt.
+  const pt = Math.max(12, spec.chart?.font?.size ?? R.chartFontSize);
   const plan = {
+    pt,
+    bold: spec.chart?.font?.bold ?? true,
     body,
     title: { ...R.title, text: spec.title },
     subheading: subheadingBox(spec.subheading),
@@ -167,6 +173,11 @@ export function planSlide(spec) {
     marks: [],
     hiddenLabels: [],
   };
+  // Series the reading didn't record are named, never invented (D83).
+  const unread = spec.chart?.unread ?? [];
+  if (unread.length) {
+    plan.unreadNote = { x: body.x, y: body.y, w: body.w - 2.5, h: 0.3, text: `Not read from your chart: ${unread.join('; ')}. Add them from your data.`, fontSize: 12, bold: false, color: 'C00000', align: 'left', valign: 'middle' };
+  }
   if (spec.table && !spec.chart) {
     plan.table = tablePlan(spec.table, plan.frame);
     addLeadNumbers(plan, spec);
@@ -186,19 +197,24 @@ export function planSlide(spec) {
   const cats = chart.categories;
   const longestCat = cats.reduce((m, c) => Math.max(m, String(c).length), 0);
   const valueShown = chart.valueAxis.shown && !STACKED_KINDS.has(kind) && kind !== 'waterfall';
-  const valueTitle = valueShown && chart.valueAxis.title ? 0.45 : 0;
+  // A value-axis title set horizontally above the axis (as the original, or P14) takes no room at the side.
+  const titleAbove = Boolean(chart.valueAxis.titleAbove && valueShown && chart.valueAxis.title && kind !== 'bar');
+  const valueTitle = valueShown && chart.valueAxis.title && !titleAbove ? 0.45 : 0;
+  const aboveLines = titleAbove ? String(chart.valueAxis.title).split('\n').length : 0;
+  const ends = chart.endLabels !== false;
   const catTitle = chart.categoryAxis.shown && chart.categoryAxis.title ? 0.45 : 0;
   let left = valueShown ? 0.85 + valueTitle : 0.25;
   let right = 0.35;
   let bottom = (chart.categoryAxis.shown ? 0.55 : 0.2) + catTitle;
-  const keyed = (kind === 'column' || kind === 'bar') && chart.series.length > 1;
-  const top = 0.45 + (keyed ? (chart.series.length - 1) * (lineHeight(pt) + 0.08) : 0);
+  const keyed = ends && (kind === 'column' || kind === 'bar') && chart.series.length > 1;
+  const top = 0.45 + (keyed ? (chart.series.length - 1) * (lineHeight(pt) + 0.08) : 0)
+    + (chart.legend ? lineHeight(pt) + 0.15 : 0) + (aboveLines ? (aboveLines + 0.5) * lineHeight(pt) : 0);
   if (kind === 'bar') {
     left = clamp(longestCat * pt * CHAR_W + 0.35, 1.0, 3.2) + catTitle;
     bottom = (valueShown ? 0.55 : 0.2) + valueTitle;
   }
   if (STACKED_KINDS.has(kind)) left = clamp(Math.max(...names.map((n) => n.length)) * pt * CHAR_W + 0.3, 1.0, 2.6);
-  if (kind === 'line') {
+  if (kind === 'line' && ends) {
     const widest = Math.max(...chart.series.map((s) => textWidth(s.cagr ? `${s.name}\n${s.cagr} CAGR` : s.name, pt)));
     right = clamp(widest + 0.1, 1.0, 2.8);
   }
@@ -231,13 +247,18 @@ export function planSlide(spec) {
     });
   if (kind === 'scatter' || kind === 'bubble') {
     const xs = chart.series.flatMap((s) => s.points.map((p) => Number(p.x)));
-    plan.xBounds = niceBounds(xs, { min: chart.categoryAxis.min, max: chart.categoryAxis.max });
+    plan.xBounds = niceBounds(xs, { min: chart.categoryAxis.min, max: chart.categoryAxis.max, log: Boolean(chart.categoryAxis.log) });
   }
 
   const vb = plan.valueBounds;
-  const frac = (v) => (vb.log
-    ? (Math.log10(v) - Math.log10(vb.min)) / (Math.log10(vb.max) - Math.log10(vb.min))
-    : (v - vb.min) / (vb.max - vb.min));
+  /** Where a value sits along an axis, 0 at its start and 1 at its end: log and direction as the spec says. */
+  const along = (b, reversed) => (v) => {
+    const f = b.log
+      ? (Math.log10(v) - Math.log10(b.min)) / (Math.log10(b.max) - Math.log10(b.min))
+      : (v - b.min) / (b.max - b.min);
+    return reversed ? 1 - f : f;
+  };
+  const frac = along(vb, Boolean(chart.valueAxis.reversed));
   const n = Math.max(cats.length, 1);
   const band = (kind === 'bar' ? P.h : P.w) / n;
   // One series per category (the subject's bar blue, the rest grey): each bar takes the full slot.
@@ -256,10 +277,14 @@ export function planSlide(spec) {
     if (kind === 'bar') return { x: P.x + P.w * frac(value), y: P.y + centre + offset };
     return { x: P.x + centre + offset, y: P.y + P.h * (1 - frac(value)) };
   };
-  const xyToSlide = (x, y) => {
-    const xb = plan.xBounds;
-    return { x: P.x + (P.w * (x - xb.min)) / (xb.max - xb.min), y: P.y + P.h * (1 - frac(y)) };
-  };
+  const xFrac = plan.xBounds ? along(plan.xBounds, Boolean(chart.categoryAxis.reversed)) : null;
+  const xyToSlide = (x, y) => ({ x: P.x + P.w * xFrac(x), y: P.y + P.h * (1 - frac(y)) });
+  if (titleAbove) {
+    const t = String(chart.valueAxis.title);
+    const h = aboveLines * lineHeight(pt) + 0.04;
+    // Clear of the top tick label, which is centred on the plot's top edge.
+    plan.overlays.push({ x: F.x, y: P.y - h - lineHeight(pt) / 2, w: Math.min(F.w, textWidth(t, pt)), h, text: t, fontSize: pt, bold: true, color: '000000', align: 'left', valign: 'bottom', role: 'axisTitle' });
+  }
   plan.toSlide = CATEGORY_KINDS.has(kind) ? categoryToSlide : xyToSlide;
 
   // ---- where each anchor is: the mark's top (or end, for bars) ----
@@ -317,7 +342,7 @@ function addMarks(plan, chart) {
   const cats = chart.categories;
   const vb = plan.valueBounds;
   const zero = Math.min(Math.max(0, vb.min), vb.max);
-  const pt = R.chartFontSize;
+  const pt = plan.pt;
   const lh = lineHeight(pt);
   const rect = (a, b, half) => (kind === 'bar'
     ? { x: Math.min(a.x, b.x), y: a.y - half, w: Math.abs(b.x - a.x), h: 2 * half }
@@ -409,7 +434,7 @@ function stackPlan(chart, kind) {
 }
 
 function text(plan, box) {
-  plan.overlays.push({ fontSize: R.chartFontSize, bold: true, color: '000000', align: 'left', valign: 'middle', ...box });
+  plan.overlays.push({ fontSize: plan.pt, bold: plan.bold, color: '000000', align: 'left', valign: 'middle', ...box });
 }
 
 function addMarksOverlays(plan, chart, pt) {
@@ -417,7 +442,8 @@ function addMarksOverlays(plan, chart, pt) {
   const cats = chart.categories;
   const h1 = lineHeight(pt) + 0.08;
 
-  if (kind === 'line') {
+  const ends = chart.endLabels !== false;
+  if (kind === 'line' && ends) {
     // Series labelled at the line end, in the series colour, with the CAGR for the period.
     const labels = chart.series.map((s, i) => {
       const last = [...s.points].reverse().find((p) => p.y !== null);
@@ -430,7 +456,7 @@ function addMarksOverlays(plan, chart, pt) {
     for (const l of spread(labels, plan.frame.y, plan.frame.y + plan.frame.h)) text(plan, l);
   }
 
-  if ((kind === 'column' || kind === 'bar') && chart.series.length > 1) {
+  if (ends && (kind === 'column' || kind === 'bar') && chart.series.length > 1) {
     // No legend: the series are named once, in their colours, at the top right of the plot area.
     chart.series.forEach((s, i) => {
       const w = textWidth(s.name, pt);
@@ -505,7 +531,7 @@ function addMarksOverlays(plan, chart, pt) {
         text(plan, { ...box, text: p.label, color: colours[si] === COLOURS.comparison ? '000000' : colours[si], role: 'pointLabel' });
       }
     });
-    if (chart.series.length > 1) {
+    if (ends && chart.series.length > 1) {
       chart.series.forEach((s, si) => {
         const last = s.points.at(-1);
         if (!last || last.y === null || last.label) return;
@@ -605,7 +631,7 @@ function addLeadNumbers(plan, spec) {
     const zeroX = plan.kind === 'bar' ? plan.toSlide(0, Math.min(Math.max(0, plan.valueBounds.min), plan.valueBounds.max)).x : 0;
     const candidates = plan.kind === 'bar'
       ? [negative ? { x: at.x - w - d, y: at.y - h / 2 } : { x: at.x + d, y: at.y - h / 2 },
-        ...(label && !same ? [negative ? { x: at.x - w - d - textWidth(label.text, R.chartFontSize), y: at.y - h / 2 } : { x: at.x + d + textWidth(label.text, R.chartFontSize), y: at.y - h / 2 }] : []),
+        ...(label && !same ? [negative ? { x: at.x - w - d - textWidth(label.text, plan.pt), y: at.y - h / 2 } : { x: at.x + d + textWidth(label.text, plan.pt), y: at.y - h / 2 }] : []),
         ...(negative ? [{ x: zeroX + d, y: at.y - h / 2 }] : []), { x: at.x - w / 2, y: at.y - h - d }, { x: at.x - w / 2, y: at.y + d }]
       : [{ x: at.x - w / 2, y: at.y - h - d }, { x: at.x + d, y: at.y - h / 2 }, { x: at.x - w - d, y: at.y - h / 2 }, { x: at.x - w / 2, y: at.y + d }, { x: at.x - w / 2, y: at.y - h - 0.5 },
         // The clear band above the plot, straight above the mark.
@@ -617,7 +643,7 @@ function addLeadNumbers(plan, spec) {
 }
 
 function addAnnotations(plan, spec) {
-  const pt = R.chartFontSize;
+  const pt = plan.pt;
   const P = plan.plot;
   const area = { x: P.x, y: plan.frame.y, w: P.w, h: P.y + P.h - plan.frame.y };
   for (const a of spec.annotations) {

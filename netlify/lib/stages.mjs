@@ -74,6 +74,15 @@ export function checkReading(data) {
   if (data.unreadableReason !== null) errors.push('unreadableReason must be null when readable is true.');
   if (data.kind === 'data' && !data.chart) errors.push('A data chart needs the chart object.');
   if (data.kind === 'table' && !data.table) errors.push('A table needs the table object.');
+  // A scatter's or bubble's x is the point's value on the x axis, so the redraw can keep every point
+  // where it was (D81); a season or club name goes in `label`.
+  if (['scatter', 'bubble'].includes(data.chart?.type)) {
+    for (const s of data.chart.series ?? []) {
+      if ((s.values ?? []).some((v) => v.y !== null && !Number.isFinite(Number(v.x)))) {
+        errors.push(`Series "${s.name}": in a ${data.chart.type} chart each point's x is its value on the x axis, a number; put a season or name in label.`);
+      }
+    }
+  }
   return { ok: errors.length === 0, errors };
 }
 
@@ -209,7 +218,7 @@ export function fillRedraw(data) {
     out.notes = { acceptedFixes: [], declinedFixes: [], dataToSource: [], ...out.notes };
   }
   if (out.chart && typeof out.chart === 'object') {
-    const c = { dataLabels: 'none', sort: 'none', joinInTimeOrder: false, quadrants: null, numberFormat: '0', ...out.chart };
+    const c = { dataLabels: 'none', sort: 'none', joinInTimeOrder: false, quadrants: null, numberFormat: '0', departures: [], ...out.chart };
     // A category chart may give each series `values`, one per category (D77): expanded to points here,
     // so everything after the schema sees points only.
     if (Array.isArray(c.series)) {
@@ -269,7 +278,7 @@ export function redrawPlanStage(body) {
       fill: (d) => fillRedrawPart(d, part),
       check: (data) => {
         if (part === 'chart') {
-          const c = checkRedrawChart(data);
+          const c = checkRedrawChart(data, body.input);
           fixes = c.fixes;
           if (c.ok) Object.assign(data, c.data);
           return c;

@@ -107,16 +107,19 @@ export function checkPromptLibrary(libraryMd, rules) {
   return errors;
 }
 
+// Line endings normalised: a Windows checkout (core.autocrlf) gives CRLF, the repository LF.
+const readText = (file) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
 function main() {
-  const md = readFileSync(PRD, 'utf8');
+  const md = readText(PRD);
   const file = buildRulesFile(md);
   const text = `${JSON.stringify(file, null, 2)}\n`;
   if (process.argv.includes('--check')) {
     const errors = [];
     let current = '';
-    try { current = readFileSync(OUT, 'utf8'); } catch { errors.push('config/rules.json is missing'); }
+    try { current = readText(OUT); } catch { errors.push('config/rules.json is missing'); }
     if (current && current !== text) errors.push('config/rules.json differs from docs/prd.md: run node scripts/rules-from-prd.mjs');
-    errors.push(...checkPromptLibrary(readFileSync(PROMPT_LIBRARY, 'utf8'), file.rules));
+    errors.push(...checkPromptLibrary(readText(PROMPT_LIBRARY), file.rules));
     if (errors.length) {
       console.error(errors.join('\n'));
       process.exit(1);

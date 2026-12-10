@@ -1,0 +1,293 @@
+{
+  "readable": true,
+  "unreadableReason": null,
+  "kind": "data",
+  "texts": {
+    "title": "Man City showed up to 3.8x times the commercial revenue for a club with their performance",
+    "subheading": "COMMERCIAL REVENUE vs LEAGUE PERFORMANCE",
+    "chartTitle": null,
+    "source": "Source: Deloitte Football Money League and Annual Review of Football Finance; club annual reports; Fjelstul English Football Database. 118 club-seasons, 2008/09–2024/25. Grey points cover only clubs with published commercial figures (skewed to large clubs).",
+    "illustrativeLabel": false,
+    "other": [
+      {
+        "text": "COMMERCIAL REVENUE",
+        "where": "y-axis title, above chart top left",
+        "pt": 16
+      },
+      {
+        "text": "Premier League Average = 1",
+        "where": "y-axis subtitle under axis title",
+        "pt": 12
+      },
+      {
+        "text": "0×, 1×, 2×, 3×, 4×, 5×",
+        "where": "y-axis tick labels",
+        "pt": null
+      },
+      {
+        "text": "30, 20, 10, 5, 3, 2, 1",
+        "where": "x-axis tick labels",
+        "pt": null
+      },
+      {
+        "text": "AVERAGE LEAGUE POSITION",
+        "where": "x-axis title, below chart",
+        "pt": 16
+      },
+      {
+        "text": "(Previous 20 seasons, discounted at 10% per season, log scale)",
+        "where": "x-axis subtitle under axis title",
+        "pt": 12
+      },
+      {
+        "text": "Trend, other clubs",
+        "where": "legend, top left inside plot",
+        "pt": null
+      },
+      {
+        "text": "Other Premier League club-seasons",
+        "where": "legend, top left inside plot",
+        "pt": null
+      },
+      {
+        "text": "Man City, by season",
+        "where": "legend, top left inside plot",
+        "pt": null
+      },
+      {
+        "text": "Above trend for 13 seasons ending 2021/22",
+        "where": "blue boxed callout, upper middle-right of plot",
+        "pt": 12
+      },
+      {
+        "text": "Peaks at 3.8x Trend in 2012/13",
+        "where": "blue boxed callout with arrow pointing to 3.8× peak, middle of plot",
+        "pt": 12
+      },
+      {
+        "text": "2008/09",
+        "where": "point label at first Man City point, lower left",
+        "pt": null
+      },
+      {
+        "text": "2011/12",
+        "where": "point label near Man City point around 3.6×",
+        "pt": null
+      },
+      {
+        "text": "2018/19",
+        "where": "point label below Man City line in middle",
+        "pt": null
+      },
+      {
+        "text": "2024/25",
+        "where": "point label at last Man City point, right",
+        "pt": null
+      },
+      {
+        "text": "League average",
+        "where": "label on dotted horizontal line at 1×, right",
+        "pt": null
+      },
+      {
+        "text": "Shows revenue out of line with results, not why.",
+        "where": "footnote, bottom left below source",
+        "pt": null
+      },
+      {
+        "text": "10",
+        "where": "page number, bottom right",
+        "pt": 10
+      },
+      {
+        "text": "MANCHESTER CITY 18 94",
+        "where": "Man City club crest overlaid on line, left of middle",
+        "pt": null
+      }
+    ]
+  },
+  "chart": {
+    "type": "scatter",
+    "orientation": "n/a",
+    "stacking": "none",
+    "is3D": false,
+    "dualAxis": false,
+    "panels": 1,
+    "logScale": true,
+    "logLabelled": true,
+    "sorted": "n/a",
+    "categories": [],
+    "series": [
+      {
+        "name": "Man City, by season",
+        "colour": "blue",
+        "values": [
+          {
+            "x": 17,
+            "y": 0.8,
+            "size": null,
+            "label": "2008/09"
+          },
+          {
+            "x": 16,
+            "y": 2,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 15,
+            "y": 2.1,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 14,
+            "y": 3.6,
+            "size": null,
+            "label": "2011/12"
+          },
+          {
+            "x": 13,
+            "y": 3.8,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 12,
+            "y": 3.7,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 11,
+            "y": 3.5,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 9.5,
+            "y": 3.3,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 9,
+            "y": 3.4,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 8,
+            "y": 3.6,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 6.5,
+            "y": 3.2,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 5,
+            "y": 3.2,
+            "size": null,
+            "label": "2018/19"
+          },
+          {
+            "x": 4.5,
+            "y": 3.6,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 4,
+            "y": 3.6,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 3.4,
+            "y": 3.5,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 3.1,
+            "y": 3.2,
+            "size": null,
+            "label": null
+          },
+          {
+            "x": 2.7,
+            "y": 2.8,
+            "size": null,
+            "label": "2024/25"
+          }
+        ],
+        "labelledDirectly": false,
+        "axis": "primary"
+      },
+      {
+        "name": "Other Premier League club-seasons",
+        "colour": "grey",
+        "values": [],
+        "labelledDirectly": false,
+        "axis": "primary"
+      },
+      {
+        "name": "Trend, other clubs",
+        "colour": "grey dashed",
+        "values": [],
+        "labelledDirectly": false,
+        "axis": "primary"
+      }
+    ],
+    "axes": [
+      {
+        "axis": "x",
+        "title": "AVERAGE LEAGUE POSITION",
+        "unit": "league position (log scale, reversed)",
+        "min": 1,
+        "max": 30,
+        "shown": true,
+        "log": true,
+        "reversed": true
+      },
+      {
+        "axis": "y",
+        "title": "COMMERCIAL REVENUE",
+        "unit": "× Premier League average",
+        "min": 0,
+        "max": 5,
+        "shown": true,
+        "log": false,
+        "reversed": false
+      }
+    ],
+    "referenceLines": [
+      {
+        "axis": "y",
+        "value": 1,
+        "label": "League average"
+      }
+    ],
+    "annotations": [
+      "Above trend for 13 seasons ending 2021/22",
+      "Peaks at 3.8x Trend in 2012/13",
+      "Man City crest image on the line"
+    ],
+    "gridlines": true,
+    "legend": true,
+    "dataLabels": "some"
+  },
+  "table": null,
+  "emphasis": "The blue Man City line rising steeply then running high above the grey cloud, with the club crest and two blue callout boxes, draws the eye first.",
+  "smallestTextPt": 10,
+  "valuesSource": "estimated",
+  "uncertain": [
+    "Man City point x positions and values other than the 3.8× peak are estimated from the axis",
+    "Exact count of grey points not read individually"
+  ],
+  "summary": "I read this as commercial revenue relative to the Premier League average by average league position (log scale), for Man City by season against other Premier League club-seasons, 2008/09 to 2024/25, in multiples of the league average."
+}

@@ -1,8 +1,8 @@
 // Redraw specs for the builder tests (T-RD-2..10): one per kind, valid against
 // schemas/redraw-spec.json and the redraw check.
 const notes = (lead) => ({ agreedLead: lead, acceptedFixes: ['Index both series to the league average'], declinedFixes: [], dataToSource: ['League average commercial revenue, 2009–2025'] });
-const axis = (over = {}) => ({ title: null, min: null, max: null, log: false, shown: true, ...over });
-const cat = (over = {}) => ({ title: null, min: null, max: null, shown: true, ...over });
+const axis = (over = {}) => ({ title: null, min: null, max: null, log: false, reversed: false, titleAbove: false, shown: true, ...over });
+const cat = (over = {}) => ({ title: null, min: null, max: null, log: false, reversed: false, shown: true, ...over });
 const base = (lead, chart, extra = {}) => ({
   redrawable: true, reason: null, title: lead, subheading: 'Commercial revenue index vs league average, 2009–2025',
   chart, table: null, leadNumbers: [], annotations: [], referenceLines: [], source: 'Source: Deloitte Football Money League', notes: notes(lead), ...extra,
@@ -10,13 +10,15 @@ const base = (lead, chart, extra = {}) => ({
 const years = ['2019', '2020', '2021', '2022', '2023', '2024'];
 const pts = (vals, xs = years) => vals.map((y, i) => ({ x: xs[i], y }));
 const chart = (kind, series, over = {}) => ({
-  kind, categories: years, series, valueAxis: axis(), categoryAxis: cat(), dataLabels: 'none', numberFormat: '0', sort: 'none', joinInTimeOrder: false, quadrants: null, ...over,
+  kind, categories: years, series, valueAxis: axis(), categoryAxis: cat(), dataLabels: 'none', numberFormat: '0', sort: 'none', joinInTimeOrder: false, quadrants: null,
+  // As the builder drew every chart before minimum change (D81): class style, as if each fix were accepted.
+  gridlines: false, legend: false, endLabels: true, font: { size: null, bold: true }, departures: [], ...over,
 });
 const s = (name, role, vals, over = {}) => ({ name, role, points: pts(vals), illustrative: false, cagr: null, ...over });
 
 export const LEAD = 'Man City grew commercial revenue 9.8% a year, twice the league';
 
-export const SPECS = {
+const RAW = {
   line: base(LEAD, chart('line', [s('Man City', 'subject', [100, 120, 135, 150, 170, 190], { cagr: '9.8%' }), s('League average', 'comparison', [100, 104, 108, 112, 117, 122], { cagr: '4.0%', illustrative: true })]), {
     leadNumbers: [{ text: '9.8%', anchor: { series: 'Man City', x: '2024' } }],
     annotations: [{ text: 'Gap opens after 2021', anchor: { series: 'Man City', x: '2021' } }],
@@ -41,3 +43,10 @@ export const SPECS = {
   }),
   table: { ...base('Three of our 12 stores lose money after rent', null), table: { headers: ['Store', 'Sales, £k', 'Profit after rent, £k'], rows: [['Kowloon Bay', '820', '-40'], ['Mong Kok', '1,240', '160'], ['Sha Tin', '700', '-15']], highlightColumn: 2 }, leadNumbers: [{ text: '12', anchor: { series: null, x: null } }] },
 };
+
+/** Every series names no original series and keeps nothing; colour null takes its role's colour. */
+const withSeriesFields = (spec) => (spec.chart
+  ? { ...spec, chart: { ...spec.chart, series: spec.chart.series.map((x) => ({ colour: null, from: null, keep: false, ...x })) } }
+  : spec);
+
+export const SPECS = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, withSeriesFields(v)]));

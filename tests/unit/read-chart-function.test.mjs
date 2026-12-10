@@ -98,7 +98,7 @@ describe('T-READ-1: what the model receives', () => {
 describe('what the browser gets', () => {
   it('a reading, with the prompt version and model', async () => {
     reply(READING);
-    expect(await final(pdfBody())).toMatchObject({ type: 'result', reading: READING, promptVersion: 'read-chart 1.1', servedBy: 'claude-opus-5-5' });
+    expect(await final(pdfBody())).toMatchObject({ type: 'result', reading: READING, promptVersion: 'read-chart 1.2', servedBy: 'claude-opus-5-5' });
   });
 
   it('T-FN-3: an unreadable page needs only its reason; the empty fields are filled', async () => {

@@ -18,7 +18,8 @@ const BAND_FILLS = ['CFD5EA', 'E9EBF5'];
 export function speakerNotes(spec, { dataToSource = [] } = {}) {
   const n = spec.notes;
   const invented = (spec.chart?.series ?? []).filter((s) => s.illustrative).map((s) => `${s.name}: invented values; find the real series.`);
-  const toSource = [...new Set([...n.dataToSource, ...invented, ...dataToSource])];
+  const unread = (spec.chart?.unread ?? []).map((name) => `${name}: not read from your chart; add the real values.`);
+  const toSource = [...new Set([...n.dataToSource, ...invented, ...unread, ...dataToSource])];
   return [
     `Agreed lead: ${n.agreedLead}`,
     '',
@@ -93,16 +94,25 @@ function waterfallData(plan, chart) {
 
 function chartOptions(plan, chart) {
   const { frame: F, plot: P, kind, valueBounds: vb } = plan;
-  const pt = R.chartFontSize;
-  const axisText = { fontFace: FONT, fontSize: pt, bold: true, color: '000000' };
+  const pt = plan.pt;
+  const bold = plan.bold;
+  const axisText = { fontFace: FONT, fontSize: pt, bold, color: '000000' };
+  // Gridlines and the legend as the original, unless an accepted fix drops them (D81).
+  const grid = chart.gridlines ? { style: 'solid', color: 'D9D9D9', size: 0.75 } : { style: 'none' };
+  const xy = kind === 'scatter' || kind === 'bubble';
   const valueShown = chart.valueAxis.shown && !STACKED_KINDS.has(kind) && kind !== 'waterfall';
   const opts = {
     x: F.x, y: F.y, w: F.w, h: F.h,
     layout: { x: (P.x - F.x) / F.w, y: (P.y - F.y) / F.h, w: P.w / F.w, h: P.h / F.h },
-    showLegend: false, showTitle: false,
-    valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
-    catAxisLabelFontFace: axisText.fontFace, catAxisLabelFontSize: pt, catAxisLabelFontBold: true, catAxisLabelColor: '000000',
-    valAxisLabelFontFace: axisText.fontFace, valAxisLabelFontSize: pt, valAxisLabelFontBold: true, valAxisLabelColor: '000000',
+    showLegend: Boolean(chart.legend), showTitle: false,
+    ...(chart.legend ? { legendPos: 't', legendFontFace: FONT, legendFontSize: pt, legendColor: '000000' } : {}),
+    valGridLine: grid, catGridLine: xy ? grid : { style: 'none' },
+    catAxisLabelFontFace: axisText.fontFace, catAxisLabelFontSize: pt, catAxisLabelFontBold: bold, catAxisLabelColor: '000000',
+    valAxisLabelFontFace: axisText.fontFace, valAxisLabelFontSize: pt, valAxisLabelFontBold: bold, valAxisLabelColor: '000000',
+    valAxisOrientation: chart.valueAxis.reversed ? 'maxMin' : 'minMax',
+    // A reversed axis keeps the other axis at its usual side (left, or bottom), as the original.
+    ...(chart.valueAxis.reversed ? { valAxisCrossesAt: 'max' } : {}),
+    ...(xy && chart.categoryAxis.reversed ? { catAxisCrossesAt: 'max' } : {}),
     catAxisLineColor: '000000', valAxisLineColor: '000000', catAxisLineShow: true, valAxisLineShow: true,
     catAxisMajorTickMark: 'none', valAxisMajorTickMark: 'out',
     valAxisMinVal: vb.min, valAxisMaxVal: vb.max,
@@ -112,16 +122,20 @@ function chartOptions(plan, chart) {
     catAxisHidden: !chart.categoryAxis.shown,
     valAxisLabelFormatCode: plan.fmt.excel,
     dataLabelFormatCode: plan.fmt.excel,
-    dataLabelFontFace: FONT, dataLabelFontSize: pt, dataLabelFontBold: true, dataLabelColor: '000000',
+    dataLabelFontFace: FONT, dataLabelFontSize: pt, dataLabelFontBold: bold, dataLabelColor: '000000',
     chartColors: plan.colours,
     lineDataSymbol: 'none', lineSize: 3,
     barGapWidthPct: 150,
   };
-  if (chart.valueAxis.title && valueShown) Object.assign(opts, { showValAxisTitle: true, valAxisTitle: chart.valueAxis.title, valAxisTitleFontFace: FONT, valAxisTitleFontSize: pt, valAxisTitleColor: '000000' });
+  // A title above the axis is a text box from the layout, not PowerPoint's rotated axis title.
+  if (chart.valueAxis.title && valueShown && !plan.overlays.some((o) => o.role === 'axisTitle')) Object.assign(opts, { showValAxisTitle: true, valAxisTitle: chart.valueAxis.title, valAxisTitleFontFace: FONT, valAxisTitleFontSize: pt, valAxisTitleColor: '000000' });
   if (chart.categoryAxis.title && chart.categoryAxis.shown) Object.assign(opts, { showCatAxisTitle: true, catAxisTitle: chart.categoryAxis.title, catAxisTitleFontFace: FONT, catAxisTitleFontSize: pt, catAxisTitleColor: '000000' });
   if (kind === 'scatter' || kind === 'bubble') {
     const xb = plan.xBounds;
-    Object.assign(opts, { catAxisMinVal: xb.min, catAxisMaxVal: xb.max, catAxisMajorUnit: xb.unit, catAxisMajorTickMark: 'out', catAxisLabelFormatCode: 'General' });
+    Object.assign(opts, {
+      catAxisMinVal: xb.min, catAxisMaxVal: xb.max, ...(xb.unit ? { catAxisMajorUnit: xb.unit } : {}), catAxisMajorTickMark: 'out', catAxisLabelFormatCode: 'General',
+      catAxisOrientation: chart.categoryAxis.reversed ? 'maxMin' : 'minMax',
+    });
     if (kind === 'scatter') Object.assign(opts, { lineSize: chart.joinInTimeOrder ? 2 : 0, lineDataSymbol: 'circle', lineDataSymbolSize: 9 });
   }
   if (kind === 'column' || kind === 'bar' || STACKED_KINDS.has(kind) || kind === 'waterfall') {
@@ -152,6 +166,8 @@ function patchSeries(xml, fn) {
   });
 }
 
+/** A scatter series' connecting line removed (its markers keep their own spPr). */
+const unjoin = (ser) => ser.replace(/(<c:spPr>(?:(?!<\/c:spPr>)[\s\S])*?)<a:ln\b[^>]*>[\s\S]*?<\/a:ln>/, '$1<a:ln><a:noFill/></a:ln>');
 const NO_LABELS = (ser) => ser.replace(/<c:showVal val="1"\/>/, '<c:showVal val="0"/>');
 const labelColour = (ser, hex) => ser.replace(/(<c:dLbls>[\s\S]*?<a:defRPr[^>]*>\s*<a:solidFill>\s*<a:srgbClr val=")[0-9A-Fa-f]{6}/, `$1${hex}`);
 
@@ -167,6 +183,14 @@ async function patchFile(buffer, plan, chart) {
       xml = patchSeries(xml, (ser, i) => (i === 0
         ? ser.replace(/<c:spPr>[\s\S]*?<\/c:spPr>/, '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>')
         : ser));
+    }
+    if (plan.kind === 'scatter' || plan.kind === 'bubble') {
+      // PptxGenJS has no log option for the x axis (the first <c:valAx>): patched in (D81).
+      if (chart.categoryAxis.log) xml = xml.replace(/(<c:valAx>[\s\S]*?<c:scaling>)/, '$1<c:logBase val="10"/>');
+      // Joined in time order: the subject's points only; other series stay as points.
+      if (plan.kind === 'scatter' && chart.joinInTimeOrder) {
+        xml = patchSeries(xml, (ser, i) => (chart.series[i]?.role === 'subject' ? ser : unjoin(ser)));
+      }
     }
     if (chart && chart.dataLabels === 'subject' && !STACKED_KINDS.has(plan.kind)) {
       xml = patchSeries(xml, (ser, i) => (chart.series[i]?.role === 'subject' ? ser : NO_LABELS(ser)));
@@ -228,6 +252,7 @@ export async function buildPptx(spec, { background, dataToSource = [] }) {
   slide.addText(spec.title, { placeholder: 'title', fontFace: FONT, fontSize: R.title.fontSize, bold: true, color: R.title.color, align: 'left', valign: 'middle', margin: 0 });
   slide.addText(plan.subheading.text, textOpts({ ...plan.subheading, color: plan.subheading.color, align: 'left' }));
   slide.addText(plan.illustrative.text, textOpts(plan.illustrative));
+  if (plan.unreadNote) slide.addText(plan.unreadNote.text, textOpts(plan.unreadNote));
   slide.addText(spec.source, textOpts({ ...plan.source, bold: false, color: '000000', valign: 'top' }));
 
   const chart = spec.chart;

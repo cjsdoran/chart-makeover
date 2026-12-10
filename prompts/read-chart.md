@@ -1,4 +1,4 @@
-<!-- version: 1.1 · 15 Nov 2026 · draft (1.1: the schema is appended to this prompt); check it with the read test (build brief, milestone 2). No persona: this call transcribes, it doesn't review. -->
+<!-- version: 1.2 · 10 Dec 2026 · draft (1.2: each axis's direction and log scale, categories in display order, for the redraw's minimum change, D81. 1.1: the schema is appended to this prompt); check it with the read test (build brief, milestone 2). No persona: this call transcribes, it doesn't review. -->
 
 # Read the chart
 
@@ -24,7 +24,7 @@ The user message holds a JSON object with some of these:
 ## What to record
 
 - `texts`: the slide title (as written, even if it is a topic), subheading, chart title, axis titles, legend entries, data-label style, annotations, footnotes, source line, any "Illustrative" label, and every other piece of text, each verbatim with where it sits.
-- `chart`: type, orientation, stacking, 3D, dual axis, panels, log scale and whether it is labelled as log, sort order, categories, series (name, colour, values, whether labelled directly or in a legend), reference lines and whether each is labelled, annotations, gridlines, legend, data labels and their number format, axis ranges and units.
+- `chart`: type, orientation, stacking, 3D, dual axis, panels, log scale and whether it is labelled as log, sort order, categories in the order shown (left to right, or top to bottom for horizontal bars), series (name, colour, values, whether labelled directly or in a legend), reference lines and whether each is labelled, annotations, gridlines, legend, data labels and their number format, axis ranges and units. For each axis, `min` and `max` are its lowest and highest values; `reversed` is true when it runs high to low (league position 30 on the left to 1 on the right; an axis with `maxMin` orientation in the chart XML), and `log` is true when it is on a log scale. In a scatter or bubble chart, each point's `x` is its value on the x axis, a number (league position 17, not the season); a season, year or name that labels the point goes in its `label`.
 - `table` (tables only): column headers and rows as written, number formats, any highlighting.
 - `emphasis`: what the eye goes to first (a colour, a size, a callout), in one sentence.
 - `smallestTextPt`: from `pptx` or `pdfText` font sizes; null for photos.
