@@ -19,6 +19,7 @@ export function stageOutcome(run, n) {
   const s = run.stages[n];
   const rounds = n === 1 ? run.leads.length : s.roundsUsed;
   if (s.status === 'passed') return rounds ? `passed in round ${rounds}` : 'passed';
+  if (s.status === 'cappedOpen' && s.early) return `moved on with this lead after ${plural(rounds, 'round')}, issues still open`;
   if (s.status === 'cappedOpen') return `moved on at the cap (${plural(rounds, 'round')}), fixes still open`;
   if (s.status === 'open') return rounds ? `open after ${plural(rounds, 'round')}` : 'open';
   return 'not reached';
@@ -133,6 +134,15 @@ function writeStage1(L, session) {
     if (review.offeredLead) L.field('One stronger version Daniel offered', `"${review.offeredLead}"`);
   });
   L.field('Agreed lead', run.agreedLead ?? 'None: Stage 1 moved on at the cap with the latest draft');
+  writeStillOpen(L, run, 1);
+}
+
+/** The hard stops and majors a stage left open when it moved on (at the cap, or early in Stage 1, D88). */
+function writeStillOpen(L, run, n) {
+  const open = stageFindings(run, n).filter((f) => ['hardStop', 'major'].includes(f.severity) && !['accepted', 'closed', 'superseded'].includes(f.status));
+  if (run.stages[n].status !== 'cappedOpen' || !open.length) return;
+  const label = run.stages[n].early ? 'Still open when you moved on' : 'Still open at the cap';
+  L.field(label, open.map((f) => `${f.rules.join('/')} ${f.location}`).join('; '));
 }
 
 function writeChartStage(L, session, n) {
@@ -153,10 +163,7 @@ function writeChartStage(L, session, n) {
     else if (review.route) L.field('Route offered', 'Rewrite the lead, or keep it and name the data.');
     if (review.reopenStage) L.field('Daniel suggested reopening', STAGE_NAMES[review.reopenStage]);
   }
-  const open = stageFindings(run, n).filter((f) => ['hardStop', 'major'].includes(f.severity) && !['accepted', 'closed', 'superseded'].includes(f.status));
-  if (run.stages[n].status === 'cappedOpen' && open.length) {
-    L.field('Still open at the cap', open.map((f) => `${f.rules.join('/')} ${f.location}`).join('; '));
-  }
+  writeStillOpen(L, run, n);
 }
 
 async function writeRedraws(L, doc, session, previewPng) {

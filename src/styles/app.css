@@ -107,6 +107,9 @@ body {
 .hint-list { font-size: var(--praxis-text-sm); color: var(--praxis-grey-700); padding-left: 1.25rem; }
 .notice { border: 1px solid var(--praxis-navy-700); border-left-width: 6px; background: var(--praxis-navy-100); border-radius: var(--praxis-radius); padding: var(--praxis-space-2) var(--praxis-space-4); }
 .notice p { margin: var(--praxis-space-2) 0; }
+.callout { margin: var(--praxis-space-3) 0; border: 1px solid var(--praxis-accent-700); border-left-width: 6px; background: var(--praxis-accent-100); color: var(--praxis-grey-900); border-radius: var(--praxis-radius); padding: var(--praxis-space-3) var(--praxis-space-4); font-size: var(--praxis-text-md); }
+.move-on-ask { margin-top: var(--praxis-space-3); border-left: 4px solid var(--praxis-accent-700); background: var(--praxis-accent-100); padding: var(--praxis-space-2) var(--praxis-space-3); }
+.move-on-ask p { margin: 0 0 var(--praxis-space-2); }
 .confirm { border: 2px solid var(--praxis-navy-700); border-radius: var(--praxis-radius); padding: var(--praxis-space-3) var(--praxis-space-4); margin-top: var(--praxis-space-3); }
 .send-area { margin-top: var(--praxis-space-6); border-top: 2px solid var(--praxis-navy-700); padding-top: var(--praxis-space-4); }
 

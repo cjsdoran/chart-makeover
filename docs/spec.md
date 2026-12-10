@@ -12,9 +12,9 @@ One student, one chart they built, about 20–30 minutes (verify in pilot P-7).
 
 | Step | Screen | What happens | Model call |
 | --- | --- | --- | --- |
-| 1 | Setup | Access code, name, student ID, team (optional), case or project name (CMS-1) | `/api/check` (no model) |
+| 1 | Setup | Opens with the health warning callout and the instructions (CM-3, CM-5, D86); access code, name, student ID, team (optional), case or project name (CMS-1) | `/api/check` (no model) |
 | 2 | Set-up chat | Daniel's opening message asks for the chart and "Who is this for, and what do they need to decide?" The student uploads one chart, writes the audience line, and ticks "These values are illustrative" if they are (CM-1, CM-3, CMS-16) | `/api/read-chart` |
-| 3 | Stage 1 Lead | "Forget the chart for a minute…". The student types a lead; Daniel critiques; up to 5 rounds; one offered version from round 3 (CM-5) | `/api/review` stage 1 |
+| 3 | Stage 1 Lead | "Forget the chart for a minute…". The student types a lead; Daniel critiques; up to 5 rounds; one offered version from round 3; **Move on with this lead** after any round (CM-5, D87) | `/api/review` stage 1 |
 | 4 | Stage 2 Data fit | Daniel's reading ("I read this as …. Right?") with **Yes** / **Correct it** (CMS-12); then the review, fix checklist, and route buttons when offered | `/api/review` stage 2 |
 | 5 | Re-upload | Only if Daniel routes it (CM-12): new chart, new reading, confirm, then Stage 3 | `/api/read-chart` |
 | 6 | Stage 3 Chart choice | Comparison picker (CMS-13), then the review | `/api/review` stage 3 |
@@ -36,6 +36,8 @@ One student, one chart they built, about 20–30 minutes (verify in pilot P-7).
 | Student ID | Required, free text, 20 characters or fewer |
 | Team | Optional, 40 characters or fewer |
 | Case or project | Required, 40 characters or fewer; used in the header and both file names (`<Case>`) |
+
+**Front page (CM-3, CM-5, D86).** The screen opens with a callout (`config/app.json` `frontPage.healthWarning`): "Health warning: Daniel is a perfectionist. He will point out even minor flaws." The instructions under it (`frontPage.instructions`, with `{em}`, `{firm}` and `{rounds}` = `caps.leadRounds` filled in) say Daniel works on the lead first, for up to 5 rounds, before he looks at the chart.
 
 Course is fixed to MGMT 5760 (Q2). Generate an attempt ID (8 characters, base32) and a start time, as Tree Surgery's `session.js`.
 
@@ -99,6 +101,7 @@ The calibration .pptx files (C01, C03, C04, C07, C10) cover line, stacked column
 - **Offer (CM-5):** `offeredLead` is kept only if this is lead round 3 or later counted across the run, no offer has been made, and the verdict isn't pass (§5.4). It shows in a quoted box with **Use this as a starting point** (copies it into the lead box for editing; the student must still send it). Otherwise the engine strips it.
 - **Same lead again:** a lead identical to the previous one (ignoring case and spaces) is not sent; the app says "That's the same lead as last time. Change it, then send it." (no round used; Q6).
 - **Cap:** after round 5 (or the reopened allowance) the stage moves on with the latest lead as `agreedLead`; the record flags what was still open.
+- **Move on with this lead (CM-4, CM-5, CM-7, D87):** a secondary button in the lead box, shown once Daniel has reviewed at least one lead in this visit to Stage 1 (`stages[1].openedAtRound` marks where a reopen started) and no review is due. With a hard stop or major still open it asks first, in the page: "Daniel still has open issues with this lead. Move on anyway?" with **Move on anyway** and **Keep working on it**. `moveOnWithLead` then ends the stage as `cappedOpen` with `early: true`: the latest lead becomes `agreedLead`, the student's line "I'll move on with this lead." and Daniel's "Fine, we'll go with this lead. Your record lists what's still open." go into the chat (`config/app.json` `messages`), and the run goes on as after a cap (Stage 2; back to Stage 2 with `leadChanged` after a route; back to Stage 5 after a reopen). The open findings stay `open`, so the record lists them.
 
 ## 5. Stage engine (CM-4, `src/engine/`)
 
@@ -143,7 +146,7 @@ Finding IDs from the model (`S2-1`) are namespaced by upload and round in the en
 | 4 Polish | on entry | the student sends declines | 3 |
 | 5 Fit check | on entry | after a reopen, once | 1 reopen |
 
-A round is one review call. If every blocking finding is accepted, the stage passes with no further call. With declines, **Send to Daniel** sends them with their reasons; the next review's `declineResponses` answer each one. At a cap with blocking findings open, the stage is `cappedOpen`: the student moves on and the record lists what was open.
+A round is one review call. If every blocking finding is accepted, the stage passes with no further call. With declines, **Send to Daniel** sends them with their reasons; the next review's `declineResponses` answer each one. At a cap with blocking findings open, the stage is `cappedOpen`: the student moves on and the record lists what was open. Stage 1 can also end `cappedOpen` before its cap, when the student moves on with the lead (§4, `early: true`); the tracker shows *moved on* either way.
 
 ### 5.4 Lead offer (CM-5)
 
@@ -295,9 +298,9 @@ An unreadable chart (§3.5) is an in-world message, not an error code. CM-Uxx an
 
 Built in the browser with pdf-lib, A4, Helvetica (QT D12), Tree Surgery's `layout.js` and image method, footer on every page.
 
-1. **Header:** tool, case or project, student name, ID and team, attempt ID, started and finished, outcome per stage (passed in round N, or moved on at the cap), app version, prompt versions, rules version, model(s), blocked uploads, unreadable tries.
+1. **Header:** tool, case or project, student name, ID and team, attempt ID, started and finished, outcome per stage (passed in round N, moved on at the cap, or for Stage 1 "moved on with this lead after N rounds, issues still open"), app version, prompt versions, rules version, model(s), blocked uploads, unreadable tries.
 2. **Set-up:** the audience line; the illustrative-values answer; each upload's file name, its image (1,600 px copy; for a .pptx without one, "PowerPoint slide: see Daniel's reading" and the reading's summary and key values), and Daniel's reading with any correction.
-3. **Stage 1:** every lead draft with Daniel's message and findings; the offer, if made; the agreed lead.
+3. **Stage 1:** every lead draft with Daniel's message and findings; the offer, if made; the agreed lead; the hard-stop and major findings still open, as "Still open when you moved on" or "Still open at the cap" (D88).
 4. **Stages 2–5:** for each round, Daniel's message, then each finding (rule IDs, severity, location, issue, fix) with the student's decision (accepted; declined with reason; Daniel's answer; final choice). Routes taken, data to source, reopens, open items at caps.
 5. **Make these changes:** for each version built, its preview image (§9.3), the accepted fixes it applied, and the file name.
 6. Daniel's closing line.
@@ -388,6 +391,9 @@ Never prompt text. File name `MGMT5760_<Case>_ChartMakeover_<StudentID>_<Attempt
 | D83 | **Chris, 10 Dec 2026: points the reading didn't record are not invented.** A reading series with no values (a dense cloud, a trend line) is left off the redraw, named on the slide ("Not read from your chart: …") and listed under "Data you must source" in the notes. No extra read call. |
 | D84 | *Implementation.* The font face stays Calibri (the reading gives size and weight, not face). Category order on a category chart is the order of `categories`; `categoryAxis.reversed` applies to scatter and bubble only. A departure cites an accepted fix by its number (1 = the first in `acceptedFixes`); code checks the number names an accepted fix, not that the fix's wording asks for the change (the model's statement). |
 | D85 | *Implementation.* Seen in the live reruns, 10 Dec 2026. (1) One Man City reading gave each City point's season as `x` instead of its league position, so no point could be placed: the reading check now regenerates a scatter or bubble whose `x` isn't a number (read prompt 1.2 says a season or name goes in `label`). (2) C06's accepted typo fix ("Procurment" to "Procurement") was taken for a dropped point: a category counts as the same when it is equal, shortened ("2008/09" as "08/09"), or a word corrected by a letter or two; labels with digits are never matched by spelling. The check's message now names the series and categories it found missing. (3) With the x axis reversed, PowerPoint drew the value axis on the right: a reversed axis now has the other axis cross at its high end, so it stays left (or at the bottom). (4) Redraw prompt 1.4 takes the subheading from the original's line under the title, axis titles from the reading's texts where its axes have none, and the number format from the tick labels (`0"×"`). **P-3 rerun** (`pilot/run-2026-12-10-redraw-minchange/`, C06 in `run-2026-12-10-redraw-c06/`): 9 of 9 planned, 4 cases on the first attempt of each call, the rest after one regeneration for an uncited change; calls 4.2–18.7 s, slowest case 41.0 s for both calls with a retry. Every departure cites an accepted fix that asks for it (C01's ranked bar and C03's bars from the fix that replaces the chart; C09's order from "keep the bars sorted"). The Man City case (`pilot/repro-mancity/`): with no accepted fixes the slide keeps the scatter, the reversed log x axis, all 17 City points, colours, gridlines, legend, axis titles and callouts; the 118 grey club-seasons and the trend, which the reading doesn't record, are named on the slide. |
+| D86 | **Chris, 10 Dec 2026 (PRD "Front page", CM-3, CM-5).** The set-up screen opens with the health warning in a callout, and its instructions say Daniel works on the lead first, for up to 5 rounds, before he looks at the chart (§2). The copy is in `config/app.json` `frontPage`; the round count comes from `caps.leadRounds`. App 1.2. |
+| D87 | **Chris, 10 Dec 2026 (PRD "Move on", CM-4, CM-5, CM-7; answers of the same day).** "Move on with this lead" in Stage 1 (§4). Agreed: the student's and Daniel's lines; the confirmation as in-page buttons **Move on anyway** and **Keep working on it** (it shows whenever the button can be pressed, since Stage 1 passes by itself once nothing blocking is open); after a reopen of Stage 1 the button waits for one new round. No prompt, rules or schema change. |
+| D88 | **Chris, 10 Dec 2026.** The record's Stage 1 lists the hard-stop and major findings still open when the stage ended early ("Still open when you moved on") or at the cap ("Still open at the cap", which Stage 1 lacked), and the header's outcome reads "moved on with this lead after N rounds, issues still open" for an early move-on. |
 
 ## 15. Questions for Chris
 

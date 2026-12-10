@@ -171,3 +171,22 @@ test('T-E2E-2: C08 → rewrite the lead → re-upload → Stages 3–5 on the ne
   expect(calls.review.filter((c) => c.stage === 3)[0].input.reading).toBeTruthy();
   expect(record.length).toBeGreaterThan(20000);
 });
+
+test('T-E2E-3: the health warning on the front page; Move on with this lead after one round, with the question first', async ({ page }) => {
+  const calls = await mockApi(page, { caseId: 'C07' });
+  await page.goto('/');
+  await expect(page.getByRole('note', { name: 'Health warning' })).toHaveText(config.frontPage.healthWarning);
+  await expect(page.getByText(/works on your lead first, for up to 5 rounds, before he looks at the chart/)).toBeVisible();
+  await setup(page, { open: false });
+  await upload(page, 'calibration/inputs/C07_pearl_river_margin.pptx', 'The CFO, deciding whether to push price rises in 2026');
+  await expect(page.getByRole('button', { name: 'Move on with this lead' })).toHaveCount(0);
+  await sendLead(page, 'Price and cost by quarter');
+  await page.getByRole('button', { name: 'Move on with this lead' }).click();
+  await expect(page.getByRole('group', { name: config.messages.moveOnConfirm })).toBeVisible();
+  await axe(page, 'Move on question');
+  await page.getByRole('button', { name: 'Move on anyway' }).click();
+  await expect(page.getByText(config.messages.movedOnWithLead)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yes' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Stages' })).toContainText('Lead(moved on)');
+  expect(calls.review.map((c) => c.stage)).toEqual([1]);
+});

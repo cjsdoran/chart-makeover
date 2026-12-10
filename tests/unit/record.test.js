@@ -8,9 +8,11 @@ import { buildRecord, decisionWords, stageOutcome } from '../../src/record/build
 import { A4 } from '../../src/record/layout.js';
 import { renderPreview } from '../../src/redraw/preview.js';
 import { recordFileName } from '../../src/redraw/fileName.js';
-import { afterReupload, startChangingChoices } from '../../src/engine/engine.js';
+import { afterReupload, applyReview, confirmReading, moveOnWithLead, startChangingChoices, submitLead } from '../../src/engine/engine.js';
+import { createSession } from '../../src/store/session.js';
+import { readingPatch } from '../../src/upload/sendChart.js';
 import { config } from '../../shared/limits.js';
-import { atChanges, ok, withSlide, SETUP } from '../helpers/runs.js';
+import { atChanges, hard, major, ok, review, withSlide, READING, SETUP } from '../helpers/runs.js';
 
 let jpeg;
 let previewPng;
@@ -143,5 +145,31 @@ describe('T-REC-5: redraw previews, no prompt text, the file name', () => {
     expect((await textOf(r1.bytes)).join(' ')).toContain('No slide was built in this run.');
     const r2 = await buildRecord(ok(startChangingChoices(withSlide())), { previewPng: async () => { throw new Error('no canvas'); }, lib: pdfLib });
     expect((await textOf(r2.bytes)).join(' ')).toContain('(Preview not available.)');
+  });
+});
+
+describe('T-REC-6: Stage 1 moved on with the lead, or at the cap, lists what was open (CM-5, D88)', () => {
+  function atLead() {
+    const s = { ...createSession(), setup: SETUP, step: 'upload' };
+    const prepared = { meta: { fileName: 'man-city.pdf' }, upload: { kind: 'pdf' }, record: null };
+    return { ...s, ...readingPatch(s, { prepared, result: { reading: READING }, audience: 'The board', isDummy: false }).patch };
+  }
+
+  it('says how Stage 1 ended early and names the open findings', async () => {
+    let s = applyReview(ok(submitLead(atLead(), 'Revenue by club')), review(1, [hard('L2'), major('L1')]));
+    s = ok(confirmReading(ok(moveOnWithLead(s))));
+    expect(stageOutcome(s.run, 1)).toBe('moved on with this lead after 1 round, issues still open');
+    const all = (await textOf((await buildRecord(s, { lib: pdfLib })).bytes)).join(' ');
+    expect(all).toContain('Stage 1 Lead: moved on with this lead after 1 round, issues still open');
+    expect(all).toMatch(/Still open when you moved on: L2 chart; L1 chart/);
+    expect(all).toContain('Agreed lead: Revenue by club');
+  });
+
+  it('lists Stage 1’s open findings at the cap too', async () => {
+    let s = atLead();
+    for (let i = 1; i <= config.caps.leadRounds; i++) s = applyReview(ok(submitLead(s, `lead ${i}`)), review(1, [major('L1')]));
+    expect(stageOutcome(s.run, 1)).toBe('moved on at the cap (5 rounds), fixes still open');
+    const all = (await textOf((await buildRecord(s, { lib: pdfLib })).bytes)).join(' ');
+    expect(all).toMatch(/Still open at the cap: L1 chart/);
   });
 });

@@ -4,8 +4,9 @@ import { createSession } from '../../src/store/session.js';
 import { readingPatch } from '../../src/upload/sendChart.js';
 import {
   acceptAllMinor, acceptFinding, applyReview, checklistState, chooseNameData, chooseRewriteLead, computeVerdict, continueStage,
-  confirmFit, confirmReading, declineFinding, finalChoice, moveOn, openBlocking, plannedPage, reopenStage,
-  reviewRequest, sendDeclines, setComparison, stageFindings, submitLead,
+  canMoveOnWithLead, confirmFit, confirmReading, declineFinding, finalChoice, moveOn, moveOnWithLead, openBlocking, plannedPage, reopenStage,
+  reviewRequest, sendDeclines, setComparison, stageFindings, submitLead, trackerStatus,
+  ENGINE_MESSAGES,
 } from '../../src/engine/engine.js';
 import { config } from '../../shared/limits.js';
 
@@ -463,5 +464,66 @@ describe('requests (spec §6)', () => {
     s = applyReview(s, review(3));
     expect(s.step).toBe('polish');
     expect(reviewRequest(s).input).toMatchObject({ isDummy: false, comparison: { type: 'Time', other: null }, acceptedFixes: [{ stage: 2, rules: ['D1'] }] });
+  });
+});
+
+describe('T-ENG-15: Move on with this lead (CM-4, CM-5, D87)', () => {
+  it('is refused before any round and while Daniel is reading the lead', () => {
+    const s = atLead();
+    expect(canMoveOnWithLead(s)).toBe(false);
+    expect(moveOnWithLead(s).error).toBeTruthy();
+    const waiting = ok(submitLead(s, 'one'));
+    expect(canMoveOnWithLead(waiting)).toBe(false);
+    expect(moveOnWithLead(waiting).error).toBeTruthy();
+  });
+
+  it('after round 1 keeps the latest lead, opens Stage 2 and leaves the open findings for the record', () => {
+    let s = lead(atLead(), 'Revenue by club', review(1, [hard('L2'), major('L1'), minor('L7')]));
+    expect(canMoveOnWithLead(s)).toBe(true);
+    s = ok(moveOnWithLead(s));
+    expect(s.run.stages[1]).toMatchObject({ status: 'cappedOpen', early: true });
+    expect(s.run.agreedLead).toBe('Revenue by club');
+    expect(s.step).toBe('data');
+    expect(openBlocking(s.run, 1).map((f) => f.rules[0])).toEqual(['L2', 'L1']);
+    expect(trackerStatus(s, 1)).toBe('movedOn');
+    const [said, answered] = s.chat.slice(-3);
+    expect(said).toMatchObject({ from: 'student', text: config.messages.moveOnWithLead, kind: 'moveOnWithLead' });
+    expect(answered).toMatchObject({ from: 'daniel', text: config.messages.movedOnWithLead, kind: 'movedOn', stage: 1 });
+    expect(s.chat.filter((m) => m.text === ENGINE_MESSAGES.movedOn)).toHaveLength(0);
+    expect(s.chat.at(-1).kind).toBe('confirmReading');
+    expect(canMoveOnWithLead(s)).toBe(false);
+  });
+
+  it('works at round 4, and a lead that reaches the cap is not marked early', () => {
+    let s = atLead();
+    for (let i = 1; i <= 4; i++) s = lead(s, `lead ${i}`, review(1, [major('L1')]));
+    expect(ok(moveOnWithLead(s)).run).toMatchObject({ agreedLead: 'lead 4', stages: { 1: { status: 'cappedOpen', early: true } } });
+    s = lead(s, 'lead 5', review(1, [major('L1')]));
+    expect(s.run.stages[1]).toMatchObject({ status: 'cappedOpen', early: false });
+  });
+
+  it('after a route back it waits for a new round, then Stage 2 runs again with the new lead', () => {
+    let s = lead(atLead(), 'one', review(1));
+    s = ok(confirmReading(s));
+    s = applyReview(s, review(2, [major('D1')], { route: { options: ['rewriteLead', 'nameData'] } }));
+    s = ok(chooseRewriteLead(s));
+    expect(canMoveOnWithLead(s)).toBe(false);
+    s = lead(s, 'two', review(1, [major('L1')]));
+    expect(canMoveOnWithLead(s)).toBe(true);
+    s = ok(moveOnWithLead(s));
+    expect(s.step).toBe('data');
+    expect(s.run.agreedLead).toBe('two');
+    expect(s.run.pending).toEqual({ stage: 2, leadChanged: true });
+  });
+
+  it('a Stage 1 reopened from Stage 5 goes straight back to Stage 5', () => {
+    let s = applyReview(atFit(), review(5));
+    s = ok(reopenStage(s, 1));
+    expect(canMoveOnWithLead(s)).toBe(false);
+    s = lead(s, 'A sharper lead', review(1, [major('L1')]));
+    s = ok(moveOnWithLead(s));
+    expect(s.step).toBe('fit');
+    expect(s.run.pending).toEqual({ stage: 5 });
+    expect(s.run.agreedLead).toBe('A sharper lead');
   });
 });

@@ -383,11 +383,13 @@ export function settle(session, stage, { now } = {}) {
   return session;
 }
 
-function finishStage(session, stage, status, { now } = {}) {
+function finishStage(session, stage, status, { now, early = false } = {}) {
   let run = session.run;
-  let next = patchRun(session, { stages: setStage(run, stage, { status }) });
+  let next = patchRun(session, { stages: setStage(run, stage, { status, ...(stage === 1 ? { early } : {}) }) });
   if (stage === 1) next = patchRun(next, { agreedLead: run.leads.at(-1)?.text ?? null });
-  if (status === 'cappedOpen') next = addChat(next, daniel(ENGINE_MESSAGES.movedOn, { kind: 'movedOn', stage }, now));
+  if (early) {
+    next = addChat(next, student(config.messages.moveOnWithLead, { kind: 'moveOnWithLead' }, now), daniel(config.messages.movedOnWithLead, { kind: 'movedOn', stage }, now));
+  } else if (status === 'cappedOpen') next = addChat(next, daniel(ENGINE_MESSAGES.movedOn, { kind: 'movedOn', stage }, now));
   run = next.run;
 
   // A stage reopened from Stage 5 goes straight back to Stage 5 (D18).
@@ -552,6 +554,24 @@ export function moveOn(session, { now } = {}) {
   return { session: finishStage(session, stage, 'cappedOpen', { now }) };
 }
 
+/**
+ * "Move on with this lead" (CM-5, spec §4, D87): once Daniel has reviewed a lead in this visit to
+ * Stage 1, the student can keep the latest lead and go on. The UI asks first while a hard stop or
+ * major is open (it always is, since Stage 1 passes by itself otherwise); the findings stay open
+ * for the record.
+ */
+export function canMoveOnWithLead(session) {
+  const run = session.run;
+  const s1 = run?.stages?.[1];
+  if (session.step !== 'lead' || !s1 || s1.status !== 'open' || run.pending || run.route) return false;
+  return s1.roundsUsed > (s1.openedAtRound ?? 0);
+}
+
+export function moveOnWithLead(session, { now } = {}) {
+  if (!canMoveOnWithLead(session)) return { error: 'Send Daniel your lead first.' };
+  return { session: finishStage(session, 1, 'cappedOpen', { now, early: true }) };
+}
+
 // ---------- routes (spec §5.6) ----------
 
 /** Rewrite the lead: Stage 1 reopens with reopenedLeadRounds more rounds. */
@@ -564,7 +584,7 @@ export function chooseRewriteLead(session, { now } = {}) {
     route: null,
     reopen: { stage: 1, from },
     reopensLeft: from === 5 ? run.reopensLeft - 1 : run.reopensLeft,
-    stages: setStage(run, 1, { status: 'open', roundsAllowed: run.stages[1].roundsUsed + caps.reopenedLeadRounds }),
+    stages: setStage(run, 1, { status: 'open', roundsAllowed: run.stages[1].roundsUsed + caps.reopenedLeadRounds, openedAtRound: run.stages[1].roundsUsed }),
   });
   next = addChat(next, student('I’ll rewrite the lead.', { kind: 'route' }, now), daniel(config.openers.stage1, { kind: 'opener', stage: 1 }, now));
   return { session: { ...next, step: 'lead' } };
@@ -617,7 +637,7 @@ export function reopenStage(session, stage, { now } = {}) {
     reopensLeft: run.reopensLeft - 1,
     reopen: { stage, from: 5 },
     route: null,
-    stages: setStage(run, stage, { status: 'open', roundsAllowed: run.stages[stage].roundsUsed + extra }),
+    stages: setStage(run, stage, { status: 'open', roundsAllowed: run.stages[stage].roundsUsed + extra, ...(stage === 1 ? { openedAtRound: run.stages[1].roundsUsed } : {}) }),
   });
   next = addChat(next, student(`Let's reopen ${STAGE_NAMES[stage]}.`, { kind: 'reopen' }, now));
   next = { ...next, step: STAGE_STEP[stage] };
